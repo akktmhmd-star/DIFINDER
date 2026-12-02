@@ -49,6 +49,13 @@ contracts = {
     "Assets/Scripts/Core/WaveManager.cs": [
         "OnWaveProgressChanged", "StartNextWave(", "OnEnemyDied", "TriggerVictory(",
     ],
+    "Assets/Editor/DIFINDERProjectBootstrap.cs": [
+        "GenerateStarterArena(", "DIFINDER_Arena.unity", "CreateEnemyPrefab(",
+        "CreateTowerPrefabs(", "EditorBuildSettings.scenes",
+    ],
+    "Assets/Scripts/UI/DIFINDERQuickControls.cs": [
+        "Start Next Wave", "BuildManager", "Resources.Load<GameObject>",
+    ],
     "Assets/Scripts/UI/WaveUI.cs": [
         "OnWaveProgressChanged", "StartNextWave(", "IsWaveActive",
     ],
@@ -86,6 +93,9 @@ required_project_items = [
     "Packages/manifest.json",
     "ProjectSettings/ProjectVersion.txt",
     "Assets/Scenes",
+    "Assets/Editor/DIFINDERProjectBootstrap.cs",
+    "UNITY_CLOUD_SETUP.md",
+    "ProjectSettings/EditorBuildSettings.asset",
 ]
 missing_project_items = [item for item in required_project_items if not (ROOT / item).exists()]
 if missing_project_items:
@@ -95,4 +105,13 @@ if missing_project_items:
         print(f"  - {item}")
     print("Unity Editor build and WebGL deployment are intentionally not claimed or attempted.")
 else:
-    print("Unity project structure is present. A licensed Unity build remains a separate validation step.")
+    import json
+    manifest = json.loads(read("Packages/manifest.json"))
+    if "com.unity.textmeshpro" not in manifest.get("dependencies", {}):
+        print("ERROR: TextMeshPro package dependency is missing.")
+        sys.exit(1)
+    if "6000.3" not in read("ProjectSettings/ProjectVersion.txt"):
+        print("ERROR: project is not pinned to Unity 6.3 LTS.")
+        sys.exit(1)
+    print("PASS: Unity 6.3 project scaffold, package manifest, and scene bootstrap are present.")
+    print("NOTE: Unity Editor compilation, Play Mode, and platform builds still require Unity Editor or Build Automation.")
