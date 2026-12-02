@@ -71,6 +71,12 @@ contracts = {
     "Assets/Scripts/Progression/SaveSystem.cs": [
         "CurrentData", "highestUnlockedLevel", "researchPoints", "SaveGame(",
     ],
+    "Assets/Scripts/Heroes/CommandoHero.cs": [
+        "GetComponentInParent<EnemyHealth>()", "DamageEnemiesInRadius(", "FindNearestEnemy(",
+    ],
+    "Assets/Scripts/Heroes/SniperHero.cs": [
+        "GetComponentInParent<EnemyHealth>()", "FindBestTargetNearPoint(", "FindStrongestEnemyInRange(",
+    ],
 }
 
 failed = []
@@ -79,6 +85,10 @@ for relative_path, required_symbols in contracts.items():
     missing = [symbol for symbol in required_symbols if symbol not in source]
     if missing:
         failed.append((relative_path, missing))
+
+for hero_path in ("Assets/Scripts/Heroes/CommandoHero.cs", "Assets/Scripts/Heroes/SniperHero.cs"):
+    if 'CompareTag("Enemy")' in read(hero_path):
+        failed.append((hero_path, ['remove the undefined-tag dependency CompareTag("Enemy")']))
 
 if failed:
     print("ERROR: cross-system API contract checks failed:")
