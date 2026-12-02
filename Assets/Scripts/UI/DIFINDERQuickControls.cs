@@ -13,7 +13,13 @@ public class DIFINDERQuickControls : MonoBehaviour
         buildManager = BuildManager.Instance;
         waveManager = FindFirstObjectByType<WaveManager>();
         gameManager = GameManager.Instance;
-        towerPrefabs = DIFINDERSceneReferences.TowerPrefabs;
+        towerPrefabs = new GameObject[]
+        {
+            Resources.Load<GameObject>("DIFINDER/Towers/MachineGunTower"),
+            Resources.Load<GameObject>("DIFINDER/Towers/IceTower"),
+            Resources.Load<GameObject>("DIFINDER/Towers/RocketTower"),
+            Resources.Load<GameObject>("DIFINDER/Towers/LaserTower")
+        };
     }
 
     private void OnGUI()
