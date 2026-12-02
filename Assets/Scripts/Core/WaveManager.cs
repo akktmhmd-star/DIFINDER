@@ -115,16 +115,21 @@ public class WaveManager : MonoBehaviour
         if (enemyObject == null) return;
 
         EnemyHealth health = enemyObject.GetComponent<EnemyHealth>();
-        if (health != null)
+        EnemyMovement movement = enemyObject.GetComponent<EnemyMovement>();
+        if (health == null || movement == null)
         {
-            health.OnEnemyDied -= HandleEnemyDied;
-            health.OnEnemyDied += HandleEnemyDied;
-            activeEnemies.Add(health);
+            Debug.LogError($"Enemy prefab '{prefab.name}' must include both EnemyHealth and EnemyMovement. The invalid instance was removed.");
+            if (ObjectPool.Instance != null)
+                ObjectPool.Instance.Despawn(enemyObject);
+            else
+                Destroy(enemyObject);
+            return;
         }
 
-        EnemyMovement movement = enemyObject.GetComponent<EnemyMovement>();
-        if (movement != null)
-            movement.SetWaypoints(routeWaypoints);
+        health.OnEnemyDied -= HandleEnemyDied;
+        health.OnEnemyDied += HandleEnemyDied;
+        activeEnemies.Add(health);
+        movement.SetWaypoints(routeWaypoints);
     }
 
     private void HandleEnemyDied(EnemyHealth enemy)
