@@ -55,6 +55,7 @@ contracts = {
     ],
     "Assets/Scripts/UI/DIFINDERQuickControls.cs": [
         "Start Next Wave", "BuildManager", "Resources.Load<GameObject>",
+        "HeroSpawner", "selectedHeroId = \"Commando\"", "selectedHeroId = \"Sniper\"", "SpawnSelectedHero(",
     ],
     "Assets/Scripts/UI/WaveUI.cs": [
         "OnWaveProgressChanged", "StartNextWave(", "IsWaveActive",
