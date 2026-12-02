@@ -8,14 +8,14 @@ scripts = ROOT / "Assets" / "Scripts"
 declarations = defaultdict(list)
 pattern = re.compile(r"\b(?:class|interface|enum)\s+([A-Za-z_]\w*)")
 
-if scripts.exists():
-    for path in scripts.rglob("*.cs"):
-        try:
-            source = path.read_text(encoding="utf-8-sig")
-        except UnicodeDecodeError:
-            source = path.read_text(encoding="utf-8", errors="replace")
-        for match in pattern.finditer(source):
-            declarations[match.group(1)].append(path.relative_to(ROOT).as_posix())
+source_files = list(scripts.rglob("*.cs")) if scripts.exists() else []
+for path in source_files:
+    try:
+        source = path.read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError:
+        source = path.read_text(encoding="utf-8", errors="replace")
+    for match in pattern.finditer(source):
+        declarations[match.group(1)].append(path.relative_to(ROOT).as_posix())
 
 duplicates = {name: paths for name, paths in declarations.items() if len(paths) > 1}
 if duplicates:
@@ -26,20 +26,73 @@ if duplicates:
             print(f"    - {path}")
     sys.exit(1)
 
-print(f"PASS: scanned {sum(1 for _ in scripts.rglob('*.cs')) if scripts.exists() else 0} C# source files; no duplicate type declarations.")
+print(f"PASS: scanned {len(source_files)} C# source files; no duplicate type declarations.")
 
-required = [
-    ROOT / "Assets",
-    ROOT / "Packages" / "manifest.json",
-    ROOT / "ProjectSettings" / "ProjectVersion.txt",
-    ROOT / "Assets" / "Scenes",
+def read(relative_path):
+    path = ROOT / relative_path
+    if not path.exists():
+        print(f"ERROR: required source file missing: {relative_path}")
+        sys.exit(1)
+    return path.read_text(encoding="utf-8-sig", errors="replace")
+
+contracts = {
+    "Assets/Scripts/Core/GameManager.cs": [
+        "AddGold(", "AddEnergy(", "SpendEnergy(", "DamageBase(", "TriggerVictory(",
+        "OnEnergyChanged", "IsVictory", "IsGameOver",
+    ],
+    "Assets/Scripts/Enemies/EnemyHealth.cs": [
+        "energyReward", "OnEnemyDied", "TakeDamage(", "Die(bool grantGold)",
+    ],
+    "Assets/Scripts/Enemies/EnemyMovement.cs": [
+        "SetWaypoints(", "ApplySlow(", "GetProgressScore(", "Die(grantGold: false)",
+    ],
+    "Assets/Scripts/Core/WaveManager.cs": [
+        "OnWaveProgressChanged", "StartNextWave(", "OnEnemyDied", "TriggerVictory(",
+    ],
+    "Assets/Scripts/UI/WaveUI.cs": [
+        "OnWaveProgressChanged", "StartNextWave(", "IsWaveActive",
+    ],
+    "Assets/Scripts/Building/BuildNode.cs": [
+        "GetSelectedTowerPrefab(", "SpendGold(", "ClearNode(",
+    ],
+    "Assets/Scripts/Building/BuildManager.cs": [
+        "SelectTowerPrefab(", "SelectedPlacedTower", "DeselectPlacedTower(",
+    ],
+    "Assets/Scripts/Progression/ResearchManager.cs": [
+        "GetMultiplier(", "TryUpgradeResearch(", "OnResearchUpdated",
+    ],
+    "Assets/Scripts/Progression/SaveSystem.cs": [
+        "CurrentData", "highestUnlockedLevel", "researchPoints", "SaveGame(",
+    ],
+}
+
+failed = []
+for relative_path, required_symbols in contracts.items():
+    source = read(relative_path)
+    missing = [symbol for symbol in required_symbols if symbol not in source]
+    if missing:
+        failed.append((relative_path, missing))
+
+if failed:
+    print("ERROR: cross-system API contract checks failed:")
+    for path, missing in failed:
+        print(f"  {path}: missing {', '.join(missing)}")
+    sys.exit(1)
+
+print(f"PASS: {len(contracts)} core gameplay/UI API contract checks passed.")
+
+required_project_items = [
+    "Assets",
+    "Packages/manifest.json",
+    "ProjectSettings/ProjectVersion.txt",
+    "Assets/Scenes",
 ]
-missing = [str(path.relative_to(ROOT)) for path in required if not path.exists()]
-if missing:
+missing_project_items = [item for item in required_project_items if not (ROOT / item).exists()]
+if missing_project_items:
     print("BLOCKED: this repository is currently a source-code snapshot, not a complete Unity project.")
     print("Missing Unity project components:")
-    for item in missing:
+    for item in missing_project_items:
         print(f"  - {item}")
     print("Unity Editor build and WebGL deployment are intentionally not claimed or attempted.")
 else:
-    print("Unity project structure is present. A licensed Unity build is still a separate validation step.")
+    print("Unity project structure is present. A licensed Unity build remains a separate validation step.")
