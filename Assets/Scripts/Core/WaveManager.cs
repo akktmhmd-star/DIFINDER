@@ -1,113 +1,152 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class WaveManager : MonoBehaviour
 {
-    [System.Serializable]
+    [Serializable]
     public struct WaveGroup
     {
         public GameObject enemyPrefab;
-        public int count;
-        public float spawnInterval;
+        [Min(0)] public int count;
+        [Min(0.05f)] public float spawnInterval;
+        [Min(0f)] public float delayBeforeGroup;
     }
 
-    [System.Serializable]
-    public struct WaveData
+    [Serializable]
+    public class WaveData
     {
-        public string waveName;
-        public WaveGroup[] groups;
+        public string waveTitle;
+        public List<WaveGroup> groups = new List<WaveGroup>();
     }
 
-    [SerializeField] private Transform[] waypoints;
-    [SerializeField] private WaveData[] waves;
+    [Header("Route & Waves")]
+    [SerializeField] private Transform[] routeWaypoints;
+    [SerializeField] private List<WaveData> waves = new List<WaveData>();
+    [SerializeField, Min(0f)] private float timeBetweenWaves = 3f;
+    [SerializeField] private bool startFirstWaveAutomatically = false;
 
-    private readonly List<EnemyHealth> activeEnemies = new List<EnemyHealth>();
+    private readonly HashSet<EnemyHealth> activeEnemies = new HashSet<EnemyHealth>();
     private Coroutine waveRoutine;
 
     public int CurrentWave { get; private set; }
-    public int TotalWaves => waves != null ? waves.Length : 0;
+    public int TotalWaves => waves != null ? waves.Count : 0;
     public bool IsWaveActive { get; private set; }
+    public int ActiveEnemyCount => activeEnemies.Count;
+
+    public event Action<int, int, int> OnWaveProgressChanged;
+
+    private void Start()
+    {
+        OnWaveProgressChanged?.Invoke(CurrentWave, TotalWaves, activeEnemies.Count);
+        if (startFirstWaveAutomatically)
+            StartNextWave();
+    }
 
     public void StartNextWave()
     {
-        if (IsWaveActive || CurrentWave >= TotalWaves) return;
-        if (GameManager.Instance != null && (GameManager.Instance.IsGameOver || GameManager.Instance.IsGameWon)) return;
+        if (IsWaveActive || CurrentWave >= TotalWaves || IsTerminalState())
+            return;
+
+        if (waveRoutine != null)
+            StopCoroutine(waveRoutine);
 
         waveRoutine = StartCoroutine(RunWave(waves[CurrentWave]));
-        CurrentWave++;
     }
 
     private IEnumerator RunWave(WaveData wave)
     {
         IsWaveActive = true;
+        yield return new WaitForSeconds(timeBetweenWaves);
 
-        if (wave.groups != null)
+        if (wave != null && wave.groups != null)
         {
-            for (int g = 0; g < wave.groups.Length; g++)
+            foreach (WaveGroup group in wave.groups)
             {
-                WaveGroup group = wave.groups[g];
-                if (group.enemyPrefab == null || group.count <= 0) continue;
+                if (IsTerminalState()) break;
+                if (group.delayBeforeGroup > 0f)
+                    yield return new WaitForSeconds(group.delayBeforeGroup);
+
+                if (group.enemyPrefab == null || group.count <= 0)
+                    continue;
 
                 for (int i = 0; i < group.count; i++)
                 {
+                    if (IsTerminalState()) break;
                     SpawnEnemy(group.enemyPrefab);
-                    float wait = Mathf.Max(0.05f, group.spawnInterval);
-                    yield return new WaitForSeconds(wait);
+                    OnWaveProgressChanged?.Invoke(CurrentWave + 1, TotalWaves, activeEnemies.Count);
+                    if (i < group.count - 1)
+                        yield return new WaitForSeconds(Mathf.Max(0.05f, group.spawnInterval));
                 }
             }
         }
 
-        while (activeEnemies.Count > 0)
+        while (activeEnemies.Count > 0 && !IsTerminalState())
         {
-            activeEnemies.RemoveAll(e => e == null || !e.gameObject.activeInHierarchy);
+            activeEnemies.RemoveWhere(enemy => enemy == null || !enemy.gameObject.activeInHierarchy);
+            OnWaveProgressChanged?.Invoke(CurrentWave + 1, TotalWaves, activeEnemies.Count);
             yield return null;
         }
 
         IsWaveActive = false;
-
-        if (CurrentWave >= TotalWaves && GameManager.Instance != null && !GameManager.Instance.IsGameOver)
+        if (!IsTerminalState())
         {
-            GameManager.Instance.TriggerVictory();
+            CurrentWave++;
+            OnWaveProgressChanged?.Invoke(CurrentWave, TotalWaves, activeEnemies.Count);
+
+            if (CurrentWave >= TotalWaves)
+                GameManager.Instance?.TriggerVictory();
         }
+
+        waveRoutine = null;
     }
 
     private void SpawnEnemy(GameObject prefab)
     {
-        Vector3 spawnPos = (waypoints != null && waypoints.Length > 0 && waypoints[0] != null)
-            ? waypoints[0].position
+        Vector3 spawnPosition = routeWaypoints != null && routeWaypoints.Length > 0 && routeWaypoints[0] != null
+            ? routeWaypoints[0].position
             : transform.position;
 
-        GameObject obj = ObjectPool.Instance != null
-            ? ObjectPool.Instance.Spawn(prefab, spawnPos, Quaternion.identity)
-            : Instantiate(prefab, spawnPos, Quaternion.identity);
+        GameObject enemyObject = ObjectPool.Instance != null
+            ? ObjectPool.Instance.Spawn(prefab, spawnPosition, Quaternion.identity)
+            : Instantiate(prefab, spawnPosition, Quaternion.identity);
 
-        if (obj == null) return;
+        if (enemyObject == null) return;
 
-        EnemyMovement movement = obj.GetComponent<EnemyMovement>();
+        EnemyHealth health = enemyObject.GetComponent<EnemyHealth>();
+        if (health != null)
+        {
+            health.OnEnemyDied -= HandleEnemyDied;
+            health.OnEnemyDied += HandleEnemyDied;
+            activeEnemies.Add(health);
+        }
+
+        EnemyMovement movement = enemyObject.GetComponent<EnemyMovement>();
         if (movement != null)
-        {
-            movement.SetWaypoints(waypoints);
-        }
-
-        EnemyHealth enemyHealth = obj.GetComponent<EnemyHealth>();
-        if (enemyHealth != null)
-        {
-            enemyHealth.OnEnemyRemoved -= HandleEnemyRemoved;
-            enemyHealth.OnEnemyRemoved += HandleEnemyRemoved;
-            if (!activeEnemies.Contains(enemyHealth))
-            {
-                activeEnemies.Add(enemyHealth);
-            }
-        }
+            movement.SetWaypoints(routeWaypoints);
     }
 
-    private void HandleEnemyRemoved(EnemyHealth enemy)
+    private void HandleEnemyDied(EnemyHealth enemy)
     {
         if (enemy != null)
-        {
-            enemy.OnEnemyRemoved -= HandleEnemyRemoved;
-        }
+            enemy.OnEnemyDied -= HandleEnemyDied;
+
         activeEnemies.Remove(enemy);
+        OnWaveProgressChanged?.Invoke(CurrentWave + 1, TotalWaves, activeEnemies.Count);
+    }
+
+    private bool IsTerminalState()
+    {
+        return GameManager.Instance != null &&
+               (GameManager.Instance.IsGameOver || GameManager.Instance.IsVictory);
+    }
+
+    private void OnDisable()
+    {
+        if (waveRoutine != null)
+            StopCoroutine(waveRoutine);
+
+        IsWaveActive = false;
     }
 }
