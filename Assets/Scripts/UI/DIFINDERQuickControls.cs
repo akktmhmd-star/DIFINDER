@@ -5,6 +5,7 @@ public class DIFINDERQuickControls : MonoBehaviour
     private BuildManager buildManager;
     private WaveManager waveManager;
     private GameManager gameManager;
+    private HeroSpawner heroSpawner;
     private GameObject[] towerPrefabs;
     private string[] towerNames = { "Machine Gun", "Ice", "Rocket", "Laser" };
 
@@ -13,6 +14,7 @@ public class DIFINDERQuickControls : MonoBehaviour
         buildManager = BuildManager.Instance;
         waveManager = FindFirstObjectByType<WaveManager>();
         gameManager = GameManager.Instance;
+        heroSpawner = HeroSpawner.Instance;
         towerPrefabs = new GameObject[]
         {
             Resources.Load<GameObject>("DIFINDER/Towers/MachineGunTower"),
@@ -55,6 +57,24 @@ public class DIFINDERQuickControls : MonoBehaviour
             if (GUI.Button(new Rect(12, 216, 130, 30), "Start Next Wave"))
                 waveManager.StartNextWave();
             GUI.enabled = true;
+        }
+
+        if (heroSpawner != null && SaveSystem.Instance != null)
+        {
+            GUI.Label(new Rect(12, 252, 260, 22), "Select Hero:");
+            if (GUI.Button(new Rect(12, 276, 126, 28), "Commando"))
+            {
+                SaveSystem.Instance.CurrentData.selectedHeroId = "Commando";
+                SaveSystem.Instance.SaveGame();
+                heroSpawner.SpawnSelectedHero();
+            }
+
+            if (GUI.Button(new Rect(144, 276, 126, 28), "Sniper"))
+            {
+                SaveSystem.Instance.CurrentData.selectedHeroId = "Sniper";
+                SaveSystem.Instance.SaveGame();
+                heroSpawner.SpawnSelectedHero();
+            }
         }
 
         if (gameManager != null && gameManager.IsGameOver)
