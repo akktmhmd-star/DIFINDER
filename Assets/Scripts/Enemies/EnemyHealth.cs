@@ -6,7 +6,7 @@ public class EnemyHealth : MonoBehaviour, IPoolable
     [Header("Health & Rewards")]
     [Min(1)] public int maxHealth = 100;
     [Min(0)] public int goldReward = 10;
-    [Min(0)] public int energyReward = 0;
+    [Min(0)] public int energyReward = 5;
     [Min(1)] public int baseDamageOnReach = 1;
 
     public int CurrentHealth { get; private set; }
