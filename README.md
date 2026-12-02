@@ -9,9 +9,9 @@ A Unity tower-defense project prepared as a reproducible Unity 6.3 LTS project a
 - GitHub source: `akktmhmd-star/DIFINDER`
 - Stabilization branch: `work/guardian3d-stabilization`
 
-Open this repository root in Unity 6.3 LTS. The editor bootstrap in `Assets/Editor/DIFINDERProjectBootstrap.cs` generates a starter arena, enemy and tower prefabs, route waypoints, build pads, gameplay managers, and a build-settings scene entry if the scene is missing. You can also run Tools > DIFINDER > Generate Starter Arena.
+Open this repository root in Unity 6.3 LTS. The editor bootstrap in `Assets/Editor/DIFINDERProjectBootstrap.cs` generates a starter arena, enemy, tower, Commando, and Sniper prefabs, route waypoints, build pads, a hero spawn point, gameplay managers, the initial Forest Outpost level definition, and a build-settings scene entry if the scene is missing. You can also run Tools > DIFINDER > Generate Starter Arena.
 
-The generated scene is `Assets/Scenes/DIFINDER_Arena.unity`. It is a playable starter loop: choose one of four tower types in the on-screen controls, click a build pad, and start a wave.
+The generated scene is `Assets/Scenes/DIFINDER_Arena.unity`. It is a starter gameplay loop: choose Commando or Sniper, choose one of four tower types in the on-screen controls, click a build pad, and start a wave. The bootstrap currently defines the first level only; additional level scenes and progression content remain to be authored.
 
 ## Source layout
 - `Assets/Scripts/Core`: game state, object pooling, wave orchestration.
