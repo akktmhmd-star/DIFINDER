@@ -1,34 +1,43 @@
-# DIFINDER — TEaG3 Guardian 3D
+# DIFINDER — Guardian 3D
 
-Unity tower-defense game source repository.
+A Unity tower-defense project prepared as a reproducible Unity 6.3 LTS project and linked to the existing Unity Cloud project supplied by the owner.
 
-## Current stabilization branch
+## Project setup
+- Unity Editor: Unity 6.3 LTS (`6000.3.0f1`)
+- Unity Cloud organization: `18968559698291`
+- Unity Cloud project: `e78873da-44ad-4099-8433-a054eaff40ab`
+- GitHub source: `akktmhmd-star/DIFINDER`
+- Stabilization branch: `work/guardian3d-stabilization`
 
-Work is being prepared on `work/guardian3d-stabilization`. The `main` branch is kept unchanged until the source audit and review are complete.
+Open this repository root in Unity 6.3 LTS. The editor bootstrap in `Assets/Editor/DIFINDERProjectBootstrap.cs` generates a starter arena, enemy and tower prefabs, route waypoints, build pads, gameplay managers, and a build-settings scene entry if the scene is missing. You can also run Tools > DIFINDER > Generate Starter Arena.
 
-## Current source layout
+The generated scene is `Assets/Scenes/DIFINDER_Arena.unity`. It is a playable starter loop: choose one of four tower types in the on-screen controls, click a build pad, and start a wave.
 
-- `Assets/Scripts/Core`: game state, object pooling, and wave orchestration.
-- `Assets/Scripts/Enemies`: enemy health, rewards, and waypoint movement.
-- `Assets/Scripts/Towers`: tower combat and projectile behaviour.
-- `Assets/Scripts/Building`: build-node and tower placement coordination.
-- `Assets/Scripts/Progression`: save data and research progression.
+## Source layout
+- `Assets/Scripts/Core`: game state, object pooling, wave orchestration.
+- `Assets/Scripts/Enemies`: enemy health, rewards, waypoint movement.
+- `Assets/Scripts/Towers`: machine-gun, ice, rocket, laser, and projectile logic.
+- `Assets/Scripts/Building`: tower selection and build nodes.
+- `Assets/Scripts/Progression`: save data and research.
 - `Assets/Scripts/Levels`: level catalog and environment themes.
 - `Assets/Scripts/Camera`: isometric camera controls.
-- `Assets/Scripts/UI`: HUD and gameplay panels.
-- `Assets/Scripts/Heroes`: hero controllers and abilities.
+- `Assets/Scripts/UI`: gameplay controls and UI systems.
+- `Assets/Editor`: editor-time starter scene and prefab generation.
+
+## Unity Cloud
+See [UNITY_CLOUD_SETUP.md](UNITY_CLOUD_SETUP.md) for linking the existing Unity Cloud project and connecting GitHub to Unity Build Automation.
+
+Unity Cloud is not a browser-hosted full Unity Editor. Use Unity Editor for scene authoring and gameplay testing; use Unity Cloud / DevOps for project services and cloud builds.
 
 ## Validation status
+GitHub Actions runs a source audit for duplicate C# declarations and gameplay API contracts. It does not compile or run Unity.
 
-GitHub Actions runs a source audit that detects duplicate C# type declarations and reports whether the Unity project structure is complete.
+Not yet verified: Unity Editor compilation, Play Mode, Android/WebGL builds, and cloud build execution. These require running the project in Unity Editor or Unity Build Automation. A passing source audit is not a Unity build or gameplay test.
 
-**Important:** the repository currently does not contain `Packages/manifest.json`, `ProjectSettings/ProjectVersion.txt`, or `Assets/Scenes/`. It is therefore not yet a complete Unity project and cannot honestly be reported as built or playable. A Unity Editor build and WebGL deployment remain blocked until those project files, scenes, prefabs, assets, and the required Unity license configuration are supplied.
-
-## Next implementation milestones
-
-1. Finish the core gameplay API and enemy/wave lifecycle.
-2. Audit tower targeting, projectile pooling, and upgrade/sell flows.
-3. Verify hero abilities, research, save/load, and level unlocks.
-4. Restore/author the actual Unity project metadata, scenes, prefabs, and assets.
-5. Run a licensed Unity 6 build for WebGL and target mobile/desktop platforms.
-6. Validate the deployed build in browser and on real devices before claiming support.
+## Workflow
+1. Work on `work/guardian3d-stabilization`.
+2. Open the repository in Unity 6.3 LTS and allow the bootstrap to generate the arena.
+3. Commit the generated `.unity` scene, prefabs, and `.meta` files to GitHub.
+4. Link the project to the existing Unity Cloud project and configure Build Automation.
+5. Validate the game in Play Mode and run cloud builds.
+6. Merge to `main` only after Unity compilation and gameplay checks pass.
