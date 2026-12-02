@@ -106,9 +106,9 @@ public class RocketTower : MonoBehaviour
         for (int i = 0; i < hits.Length; i++)
         {
             Collider hit = hits[i];
-            if (hit == null || !hit.CompareTag("Enemy")) continue;
+            if (hit == null) continue;
 
-            EnemyHealth enemy = hit.GetComponent<EnemyHealth>();
+            EnemyHealth enemy = hit.GetComponentInParent<EnemyHealth>();
             if (enemy == null || enemy.IsDead || !enemy.gameObject.activeInHierarchy) continue;
 
             float dist = Vector3.Distance(transform.position, enemy.transform.position);
