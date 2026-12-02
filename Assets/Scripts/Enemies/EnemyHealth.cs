@@ -1,7 +1,6 @@
 using System;
 using UnityEngine;
 
-[RequireComponent(typeof(EnemyMovement))]
 public class EnemyHealth : MonoBehaviour, IPoolable
 {
     [Header("Health & Rewards")]
