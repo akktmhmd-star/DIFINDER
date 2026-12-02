@@ -12,6 +12,8 @@ public static class DIFINDERProjectBootstrap
     private const string EnemyPath = ResourceRoot + "/Enemies/BasicEnemy.prefab";
     private const string BulletPath = ResourceRoot + "/Projectiles/BasicBullet.prefab";
     private const string RocketPath = ResourceRoot + "/Projectiles/BasicRocket.prefab";
+    private const string CommandoPath = ResourceRoot + "/Heroes/Commando.prefab";
+    private const string SniperPath = ResourceRoot + "/Heroes/Sniper.prefab";
 
     static DIFINDERProjectBootstrap()
     {
@@ -25,11 +27,14 @@ public static class DIFINDERProjectBootstrap
         EnsureFolder(ResourceRoot + "/Enemies");
         EnsureFolder(ResourceRoot + "/Projectiles");
         EnsureFolder(ResourceRoot + "/Towers");
+        EnsureFolder(ResourceRoot + "/Heroes");
 
         GameObject enemyPrefab = CreateEnemyPrefab();
         GameObject bulletPrefab = CreateBulletPrefab();
         GameObject rocketPrefab = CreateRocketPrefab();
         CreateTowerPrefabs(bulletPrefab, rocketPrefab);
+        GameObject commandoPrefab = CreateHeroPrefab(CommandoPath, "Commando", true);
+        GameObject sniperPrefab = CreateHeroPrefab(SniperPath, "Sniper", false);
 
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         scene.name = "DIFINDER_Arena";
@@ -37,7 +42,7 @@ public static class DIFINDERProjectBootstrap
         CreateEnvironment();
         Transform[] route = CreateRoute();
         CreateBuildNodes();
-        CreateManagers(route, enemyPrefab);
+        CreateManagers(route, enemyPrefab, commandoPrefab, sniperPrefab);
         CreateCamera();
         CreateQuickControls();
 
@@ -139,6 +144,34 @@ public static class DIFINDERProjectBootstrap
         rocket.AddComponent<RocketProjectile>();
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(rocket, RocketPath);
         Object.DestroyImmediate(rocket);
+        return prefab;
+    }
+
+    private static GameObject CreateHeroPrefab(string path, string heroName, bool isCommando)
+    {
+        GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (existing != null)
+            return existing;
+
+        GameObject hero = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        hero.name = heroName;
+        hero.transform.localScale = new Vector3(0.8f, 1f, 0.8f);
+
+        if (isCommando)
+        {
+            CommandoHero controller = hero.AddComponent<CommandoHero>();
+            controller.heroName = heroName;
+            controller.moveSpeed = 6f;
+        }
+        else
+        {
+            SniperHero controller = hero.AddComponent<SniperHero>();
+            controller.heroName = heroName;
+            controller.moveSpeed = 5.5f;
+        }
+
+        GameObject prefab = PrefabUtility.SaveAsPrefabAsset(hero, path);
+        Object.DestroyImmediate(hero);
         return prefab;
     }
 
@@ -270,7 +303,7 @@ public static class DIFINDERProjectBootstrap
         baseObject.transform.localScale = new Vector3(2f, 1.6f, 2f);
     }
 
-    private static void CreateManagers(Transform[] route, GameObject enemyPrefab)
+    private static void CreateManagers(Transform[] route, GameObject enemyPrefab, GameObject commandoPrefab, GameObject sniperPrefab)
     {
         GameObject systems = new GameObject("DIFINDER_Systems");
         systems.AddComponent<GameManager>();
@@ -279,6 +312,15 @@ public static class DIFINDERProjectBootstrap
         systems.AddComponent<SaveSystem>();
         systems.AddComponent<ResearchManager>();
         systems.AddComponent<LevelManager>();
+
+        GameObject heroSpawnObject = new GameObject("HeroSpawnPoint");
+        heroSpawnObject.transform.position = new Vector3(0f, 0.8f, -8f);
+        HeroSpawner heroSpawner = systems.AddComponent<HeroSpawner>();
+        SerializedObject heroSerialized = new SerializedObject(heroSpawner);
+        heroSerialized.FindProperty("commandoPrefab").objectReferenceValue = commandoPrefab;
+        heroSerialized.FindProperty("sniperPrefab").objectReferenceValue = sniperPrefab;
+        heroSerialized.FindProperty("spawnPoint").objectReferenceValue = heroSpawnObject.transform;
+        heroSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         WaveManager wave = systems.AddComponent<WaveManager>();
         SerializedObject serialized = new SerializedObject(wave);
