@@ -63,7 +63,7 @@ public class IceTower : MonoBehaviour
 
             hitAnyEnemy = true;
 
-            EnemyMovement movement = hit.GetComponent<EnemyMovement>();
+            EnemyMovement movement = health.GetComponent<EnemyMovement>();
             if (movement != null)
             {
                 movement.ApplySlow(slowFactor, slowDuration);
