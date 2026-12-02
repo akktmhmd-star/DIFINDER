@@ -66,9 +66,9 @@ public class SniperHero : HeroController
         for (int i = 0; i < hits.Length; i++)
         {
             Collider hit = hits[i];
-            if (hit == null || !hit.CompareTag("Enemy")) continue;
+            if (hit == null) continue;
 
-            EnemyHealth enemy = hit.GetComponent<EnemyHealth>();
+            EnemyHealth enemy = hit.GetComponentInParent<EnemyHealth>();
             if (enemy == null || enemy.IsDead || !enemy.gameObject.activeInHierarchy) continue;
 
             Vector3 toEnemy = enemy.transform.position - transform.position;
@@ -127,9 +127,9 @@ public class SniperHero : HeroController
         for (int i = 0; i < hits.Length; i++)
         {
             Collider hit = hits[i];
-            if (hit == null || !hit.CompareTag("Enemy")) continue;
+            if (hit == null) continue;
 
-            EnemyHealth enemy = hit.GetComponent<EnemyHealth>();
+            EnemyHealth enemy = hit.GetComponentInParent<EnemyHealth>();
             if (enemy == null || enemy.IsDead || !enemy.gameObject.activeInHierarchy) continue;
 
             float d = Vector3.Distance(point, enemy.transform.position);
@@ -152,9 +152,9 @@ public class SniperHero : HeroController
         for (int i = 0; i < hits.Length; i++)
         {
             Collider hit = hits[i];
-            if (hit == null || !hit.CompareTag("Enemy")) continue;
+            if (hit == null) continue;
 
-            EnemyHealth enemy = hit.GetComponent<EnemyHealth>();
+            EnemyHealth enemy = hit.GetComponentInParent<EnemyHealth>();
             if (enemy == null || enemy.IsDead || !enemy.gameObject.activeInHierarchy) continue;
 
             if (enemy.CurrentHealth > highestHp)
