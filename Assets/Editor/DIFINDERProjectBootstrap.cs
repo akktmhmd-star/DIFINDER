@@ -1,0 +1,324 @@
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+[InitializeOnLoad]
+public static class DIFINDERProjectBootstrap
+{
+    private const string ScenePath = "Assets/Scenes/DIFINDER_Arena.unity";
+    private const string ResourceRoot = "Assets/Resources/DIFINDER";
+    private const string EnemyPath = ResourceRoot + "/Enemies/BasicEnemy.prefab";
+    private const string BulletPath = ResourceRoot + "/Projectiles/BasicBullet.prefab";
+    private const string RocketPath = ResourceRoot + "/Projectiles/BasicRocket.prefab";
+
+    static DIFINDERProjectBootstrap()
+    {
+        EditorApplication.delayCall += EnsureStarterScene;
+    }
+
+    [MenuItem("Tools/DIFINDER/Generate Starter Arena")]
+    public static void GenerateStarterArena()
+    {
+        EnsureFolder("Assets/Scenes");
+        EnsureFolder(ResourceRoot + "/Enemies");
+        EnsureFolder(ResourceRoot + "/Projectiles");
+        EnsureFolder(ResourceRoot + "/Towers");
+
+        GameObject enemyPrefab = CreateEnemyPrefab();
+        GameObject bulletPrefab = CreateBulletPrefab();
+        GameObject rocketPrefab = CreateRocketPrefab();
+        GameObject[] towerPrefabs = CreateTowerPrefabs(bulletPrefab, rocketPrefab);
+
+        Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        scene.name = "DIFINDER_Arena";
+
+        CreateEnvironment();
+        Transform[] route = CreateRoute();
+        CreateBuildNodes();
+        CreateManagers(route, enemyPrefab);
+        CreateCamera();
+        CreateQuickControls();
+
+        EditorBuildSettings.scenes = new[]
+        {
+            new EditorBuildSettingsScene(ScenePath, true)
+        };
+
+        EditorSceneManager.SaveScene(scene, ScenePath);
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log("DIFINDER starter arena generated. Select the scene and press Play.");
+    }
+
+    private static void EnsureStarterScene()
+    {
+        if (EditorApplication.isCompiling || EditorApplication.isUpdating)
+            return;
+
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) == null)
+            GenerateStarterArena();
+        else
+            EnsureBuildSceneIsRegistered();
+    }
+
+    private static void EnsureBuildSceneIsRegistered()
+    {
+        EditorBuildSettingsScene[] current = EditorBuildSettings.scenes;
+        foreach (EditorBuildSettingsScene entry in current)
+            if (entry.path == ScenePath && entry.enabled)
+                return;
+
+        EditorBuildSettings.scenes = new[]
+        {
+            new EditorBuildSettingsScene(ScenePath, true)
+        };
+    }
+
+    private static void EnsureFolder(string path)
+    {
+        if (AssetDatabase.IsValidFolder(path))
+            return;
+
+        string parent = System.IO.Path.GetDirectoryName(path).Replace("\\", "/");
+        string folder = System.IO.Path.GetFileName(path);
+        if (!AssetDatabase.IsValidFolder(parent))
+            EnsureFolder(parent);
+        AssetDatabase.CreateFolder(parent, folder);
+    }
+
+    private static GameObject CreateEnemyPrefab()
+    {
+        GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPath);
+        if (existing != null)
+            return existing;
+
+        GameObject enemy = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        enemy.name = "BasicEnemy";
+        enemy.transform.localScale = new Vector3(0.8f, 0.8f, 0.8f);
+        EnemyHealth health = enemy.AddComponent<EnemyHealth>();
+        health.maxHealth = 100;
+        health.goldReward = 15;
+        health.energyReward = 5;
+        EnemyMovement movement = enemy.AddComponent<EnemyMovement>();
+        movement.moveSpeed = 2.2f;
+        GameObject prefab = PrefabUtility.SaveAsPrefabAsset(enemy, EnemyPath);
+        Object.DestroyImmediate(enemy);
+        return prefab;
+    }
+
+    private static GameObject CreateBulletPrefab()
+    {
+        GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(BulletPath);
+        if (existing != null)
+            return existing;
+
+        GameObject bullet = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        bullet.name = "BasicBullet";
+        bullet.transform.localScale = Vector3.one * 0.18f;
+        Collider collider = bullet.GetComponent<Collider>();
+        if (collider != null) Object.DestroyImmediate(collider);
+        bullet.AddComponent<BulletProjectile>();
+        GameObject prefab = PrefabUtility.SaveAsPrefabAsset(bullet, BulletPath);
+        Object.DestroyImmediate(bullet);
+        return prefab;
+    }
+
+    private static GameObject CreateRocketPrefab()
+    {
+        GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(RocketPath);
+        if (existing != null)
+            return existing;
+
+        GameObject rocket = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        rocket.name = "BasicRocket";
+        rocket.transform.localScale = Vector3.one * 0.28f;
+        Collider collider = rocket.GetComponent<Collider>();
+        if (collider != null) Object.DestroyImmediate(collider);
+        rocket.AddComponent<RocketProjectile>();
+        GameObject prefab = PrefabUtility.SaveAsPrefabAsset(rocket, RocketPath);
+        Object.DestroyImmediate(rocket);
+        return prefab;
+    }
+
+    private static GameObject[] CreateTowerPrefabs(GameObject bulletPrefab, GameObject rocketPrefab)
+    {
+        string[] names = { "MachineGunTower", "IceTower", "RocketTower", "LaserTower" };
+        GameObject[] result = new GameObject[names.Length];
+
+        for (int i = 0; i < names.Length; i++)
+        {
+            string path = ResourceRoot + "/Towers/" + names[i] + ".prefab";
+            GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (existing != null)
+            {
+                result[i] = existing;
+                continue;
+            }
+
+            GameObject towerObject = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            towerObject.name = names[i];
+            towerObject.transform.localScale = new Vector3(0.9f, 0.55f, 0.9f);
+            Tower tower = towerObject.AddComponent<Tower>();
+            tower.towerName = names[i];
+            tower.baseCost = i == 0 ? 100 : (i == 1 ? 140 : (i == 2 ? 180 : 220));
+            tower.range = i == 0 ? 9f : 8f;
+            tower.damage = i == 0 ? 18 : (i == 1 ? 10 : (i == 2 ? 45 : 8));
+            tower.fireRate = i == 0 ? 2.5f : (i == 1 ? 1.2f : (i == 2 ? 0.7f : 4f));
+
+            GameObject pivot = new GameObject("TurretPivot");
+            pivot.transform.SetParent(towerObject.transform, false);
+            pivot.transform.localPosition = new Vector3(0f, 0.8f, 0f);
+            GameObject firePoint = new GameObject("FirePoint");
+            firePoint.transform.SetParent(pivot.transform, false);
+            firePoint.transform.localPosition = new Vector3(0f, 0.1f, 0.65f);
+
+            if (i == 0)
+            {
+                MachineGunTower gun = towerObject.AddComponent<MachineGunTower>();
+                gun.turretPivot = pivot.transform;
+                gun.firePoint = firePoint.transform;
+                gun.bulletPrefab = bulletPrefab;
+            }
+            else if (i == 1)
+            {
+                IceTower ice = towerObject.AddComponent<IceTower>();
+                ice.baseSlowPercent = 0.4f;
+            }
+            else if (i == 2)
+            {
+                RocketTower rocket = towerObject.AddComponent<RocketTower>();
+                rocket.turretPivot = pivot.transform;
+                rocket.launchPoint = firePoint.transform;
+                rocket.rocketPrefab = rocketPrefab;
+            }
+            else
+            {
+                LaserTower laser = towerObject.AddComponent<LaserTower>();
+                laser.turretPivot = pivot.transform;
+                laser.firePoint = firePoint.transform;
+                LineRenderer line = towerObject.AddComponent<LineRenderer>();
+                line.positionCount = 2;
+                line.enabled = false;
+                laser.laserLine = line;
+            }
+
+            result[i] = PrefabUtility.SaveAsPrefabAsset(towerObject, path);
+            Object.DestroyImmediate(towerObject);
+        }
+
+        return result;
+    }
+
+    private static void CreateEnvironment()
+    {
+        GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        ground.name = "ArenaGround";
+        ground.transform.position = new Vector3(0f, -0.1f, 0f);
+        ground.transform.localScale = new Vector3(2f, 1f, 2f);
+
+        GameObject lightObject = new GameObject("Directional Light");
+        lightObject.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+        Light light = lightObject.AddComponent<Light>();
+        light.type = LightType.Directional;
+        light.intensity = 1.2f;
+    }
+
+    private static Transform[] CreateRoute()
+    {
+        Vector3[] positions =
+        {
+            new Vector3(-8f, 0f, -5f),
+            new Vector3(-2f, 0f, -5f),
+            new Vector3(-2f, 0f, 4f),
+            new Vector3(5f, 0f, 4f)
+        };
+
+        Transform[] points = new Transform[positions.Length];
+        for (int i = 0; i < positions.Length; i++)
+        {
+            GameObject point = new GameObject("Route_Waypoint_" + (i + 1));
+            point.transform.position = positions[i];
+            points[i] = point.transform;
+        }
+        return points;
+    }
+
+    private static void CreateBuildNodes()
+    {
+        Vector3[] positions =
+        {
+            new Vector3(-5f, 0.25f, -1.5f),
+            new Vector3(-5f, 0.25f, 2f),
+            new Vector3(1f, 0.25f, -2f),
+            new Vector3(2f, 0.25f, 6f)
+        };
+
+        for (int i = 0; i < positions.Length; i++)
+        {
+            GameObject node = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            node.name = "BuildNode_" + (i + 1);
+            node.transform.position = positions[i];
+            node.transform.localScale = new Vector3(1.2f, 0.5f, 1.2f);
+            node.AddComponent<BuildNode>();
+        }
+
+        GameObject baseObject = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        baseObject.name = "FortressBase";
+        baseObject.transform.position = new Vector3(5f, 0.8f, 4f);
+        baseObject.transform.localScale = new Vector3(2f, 1.6f, 2f);
+    }
+
+    private static void CreateManagers(Transform[] route, GameObject enemyPrefab)
+    {
+        GameObject systems = new GameObject("DIFINDER_Systems");
+        systems.AddComponent<GameManager>();
+        systems.AddComponent<ObjectPool>();
+        systems.AddComponent<BuildManager>();
+        systems.AddComponent<SaveSystem>();
+        systems.AddComponent<ResearchManager>();
+        systems.AddComponent<LevelManager>();
+
+        WaveManager wave = systems.AddComponent<WaveManager>();
+        SerializedObject serialized = new SerializedObject(wave);
+        serialized.FindProperty("routeWaypoints").arraySize = route.Length;
+        for (int i = 0; i < route.Length; i++)
+            serialized.FindProperty("routeWaypoints").GetArrayElementAtIndex(i).objectReferenceValue = route[i];
+
+        SerializedProperty waves = serialized.FindProperty("waves");
+        waves.arraySize = 3;
+        for (int w = 0; w < waves.arraySize; w++)
+        {
+            SerializedProperty waveEntry = waves.GetArrayElementAtIndex(w);
+            waveEntry.FindPropertyRelative("waveTitle").stringValue = "Wave " + (w + 1);
+            SerializedProperty groups = waveEntry.FindPropertyRelative("groups");
+            groups.arraySize = 1;
+            SerializedProperty group = groups.GetArrayElementAtIndex(0);
+            group.FindPropertyRelative("enemyPrefab").objectReferenceValue = enemyPrefab;
+            group.FindPropertyRelative("count").intValue = 4 + w * 2;
+            group.FindPropertyRelative("spawnInterval").floatValue = 1.1f;
+            group.FindPropertyRelative("delayBeforeGroup").floatValue = 0f;
+        }
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static void CreateCamera()
+    {
+        GameObject cameraObject = new GameObject("Main Camera");
+        cameraObject.tag = "MainCamera";
+        cameraObject.transform.position = new Vector3(12f, 18f, -16f);
+        cameraObject.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
+        Camera camera = cameraObject.AddComponent<Camera>();
+        camera.orthographic = true;
+        camera.orthographicSize = 12f;
+        cameraObject.AddComponent<AudioListener>();
+        cameraObject.AddComponent<IsometricCameraController>();
+    }
+
+    private static void CreateQuickControls()
+    {
+        GameObject controls = new GameObject("DIFINDER_QuickControls");
+        controls.AddComponent<DIFINDERQuickControls>();
+    }
+}
