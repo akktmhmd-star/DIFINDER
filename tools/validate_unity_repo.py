@@ -51,7 +51,7 @@ contracts = {
     ],
     "Assets/Editor/DIFINDERProjectBootstrap.cs": [
         "GenerateStarterArena(", "DIFINDER_Arena.unity", "CreateEnemyPrefab(",
-        "CreateTowerPrefabs(", "EditorBuildSettings.scenes",
+        "CreateTowerPrefabs(", "CreateHeroPrefab(", "HeroSpawner", "HeroSpawnPoint", "EditorBuildSettings.scenes",
     ],
     "Assets/Scripts/UI/DIFINDERQuickControls.cs": [
         "Start Next Wave", "BuildManager", "Resources.Load<GameObject>",
