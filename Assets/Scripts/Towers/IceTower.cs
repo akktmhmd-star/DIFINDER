@@ -56,9 +56,9 @@ public class IceTower : MonoBehaviour
         for (int i = 0; i < hits.Length; i++)
         {
             Collider hit = hits[i];
-            if (hit == null || !hit.CompareTag("Enemy")) continue;
+            if (hit == null) continue;
 
-            EnemyHealth health = hit.GetComponent<EnemyHealth>();
+            EnemyHealth health = hit.GetComponentInParent<EnemyHealth>();
             if (health == null || health.IsDead || !health.gameObject.activeInHierarchy) continue;
 
             hitAnyEnemy = true;
