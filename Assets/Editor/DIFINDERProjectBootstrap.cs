@@ -311,7 +311,21 @@ public static class DIFINDERProjectBootstrap
         systems.AddComponent<BuildManager>();
         systems.AddComponent<SaveSystem>();
         systems.AddComponent<ResearchManager>();
-        systems.AddComponent<LevelManager>();
+
+        LevelManager levelManager = systems.AddComponent<LevelManager>();
+        SerializedObject levelSerialized = new SerializedObject(levelManager);
+        levelSerialized.FindProperty("currentLevelIndex").intValue = 1;
+        SerializedProperty levelEntries = levelSerialized.FindProperty("levels");
+        levelEntries.arraySize = 1;
+        SerializedProperty firstLevel = levelEntries.GetArrayElementAtIndex(0);
+        firstLevel.FindPropertyRelative("levelIndex").intValue = 1;
+        firstLevel.FindPropertyRelative("levelTitle").stringValue = "Forest Outpost";
+        firstLevel.FindPropertyRelative("sceneName").stringValue = "DIFINDER_Arena";
+        firstLevel.FindPropertyRelative("theme").enumValueIndex = (int)EnvironmentTheme.Forest;
+        firstLevel.FindPropertyRelative("startingGold").intValue = 500;
+        firstLevel.FindPropertyRelative("startingBaseHealth").intValue = 20;
+        firstLevel.FindPropertyRelative("researchPointsReward").intValue = 1;
+        levelSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         GameObject heroSpawnObject = new GameObject("HeroSpawnPoint");
         heroSpawnObject.transform.position = new Vector3(0f, 0.8f, -8f);
