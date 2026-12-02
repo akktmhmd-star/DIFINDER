@@ -55,12 +55,12 @@ public class EnemyHealth : MonoBehaviour, IPoolable
             Die(grantRewards: true);
     }
 
-    public void Die(bool grantRewards)
+    public void Die(bool grantGold)
     {
         if (IsDead) return;
         IsDead = true;
 
-        if (grantRewards && GameManager.Instance != null)
+        if (grantGold && GameManager.Instance != null)
         {
             GameManager.Instance.AddGold(goldReward);
             GameManager.Instance.AddEnergy(energyReward);
