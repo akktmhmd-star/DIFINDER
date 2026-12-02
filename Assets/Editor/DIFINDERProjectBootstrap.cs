@@ -29,7 +29,7 @@ public static class DIFINDERProjectBootstrap
         GameObject enemyPrefab = CreateEnemyPrefab();
         GameObject bulletPrefab = CreateBulletPrefab();
         GameObject rocketPrefab = CreateRocketPrefab();
-        GameObject[] towerPrefabs = CreateTowerPrefabs(bulletPrefab, rocketPrefab);
+        CreateTowerPrefabs(bulletPrefab, rocketPrefab);
 
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         scene.name = "DIFINDER_Arena";
@@ -229,10 +229,10 @@ public static class DIFINDERProjectBootstrap
     {
         Vector3[] positions =
         {
-            new Vector3(-8f, 0f, -5f),
-            new Vector3(-2f, 0f, -5f),
-            new Vector3(-2f, 0f, 4f),
-            new Vector3(5f, 0f, 4f)
+            new Vector3(-8f, 0.8f, -5f),
+            new Vector3(-2f, 0.8f, -5f),
+            new Vector3(-2f, 0.8f, 4f),
+            new Vector3(5f, 0.8f, 4f)
         };
 
         Transform[] points = new Transform[positions.Length];
@@ -249,10 +249,10 @@ public static class DIFINDERProjectBootstrap
     {
         Vector3[] positions =
         {
-            new Vector3(-5f, 0.25f, -1.5f),
-            new Vector3(-5f, 0.25f, 2f),
-            new Vector3(1f, 0.25f, -2f),
-            new Vector3(2f, 0.25f, 6f)
+            new Vector3(-5f, 0.55f, -1.5f),
+            new Vector3(-5f, 0.55f, 2f),
+            new Vector3(1f, 0.55f, -2f),
+            new Vector3(2f, 0.55f, 6f)
         };
 
         for (int i = 0; i < positions.Length; i++)
@@ -307,13 +307,15 @@ public static class DIFINDERProjectBootstrap
     {
         GameObject cameraObject = new GameObject("Main Camera");
         cameraObject.tag = "MainCamera";
-        cameraObject.transform.position = new Vector3(12f, 18f, -16f);
+        cameraObject.transform.position = new Vector3(-12f, 18f, -16f);
         cameraObject.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
         Camera camera = cameraObject.AddComponent<Camera>();
         camera.orthographic = true;
         camera.orthographicSize = 12f;
         cameraObject.AddComponent<AudioListener>();
-        cameraObject.AddComponent<IsometricCameraController>();
+        IsometricCameraController controller = cameraObject.AddComponent<IsometricCameraController>();
+        controller.yawAngle = 37f;
+        controller.pitchAngle = 42f;
     }
 
     private static void CreateQuickControls()
