@@ -4,7 +4,7 @@ import sys
 from collections import defaultdict
 
 ROOT = Path(__file__).resolve().parents[1]
-scripts = ROOT / "Assets" / "Scripts"
+scripts = ROOT / "Assets"
 declarations = defaultdict(list)
 pattern = re.compile(r"\b(?:class|interface|enum)\s+([A-Za-z_]\w*)")
 
