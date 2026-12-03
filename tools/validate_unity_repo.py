@@ -112,7 +112,6 @@ for relative_path, required_symbols in regression_contracts.items():
     if missing:
         failed.append((relative_path, missing))
 
-failed = []
 for relative_path, required_symbols in contracts.items():
     source = read(relative_path)
     missing = [symbol for symbol in required_symbols if symbol not in source]
