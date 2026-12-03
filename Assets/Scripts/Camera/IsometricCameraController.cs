@@ -51,7 +51,7 @@ public class IsometricCameraController : MonoBehaviour
         ClampPosition();
     }
 
-    private void ApplyIsometricRotation()
+    public void ApplyIsometricRotation()
     {
         transform.rotation = Quaternion.Euler(pitchAngle, yawAngle, 0f);
     }
