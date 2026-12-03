@@ -1,4 +1,5 @@
-using UnityEngine;\nusing UnityEditor;
+using UnityEngine;
+using UnityEditor;
 public static class DIFINDERStylizedAssets {
  static Material M(string n,Color c){string path="Assets/Resources/DIFINDER/Materials/"+n+".mat";var m=AssetDatabase.LoadAssetAtPath<Material>(path);if(m==null){var sh=Shader.Find("Universal Render Pipeline/Lit")??Shader.Find("Standard");m=new Material(sh){name=n,color=c};if(m.HasProperty("_Smoothness"))m.SetFloat("_Smoothness",.5f);AssetDatabase.CreateAsset(m,path);}return m;}
  static readonly Material stone=M("DIFINDER_Stone",new Color(.25f,.32f,.4f)), dark=M("DIFINDER_Dark",new Color(.07f,.1f,.14f)), gold=M("DIFINDER_Gold",new Color(1,.62f,.12f)), teal=M("DIFINDER_Teal",new Color(.05f,.7f,.65f)), ice=M("DIFINDER_Ice",new Color(.35f,.82f,1)), red=M("DIFINDER_Enemy",new Color(.78f,.16f,.19f)), cloth=M("DIFINDER_Cloth",new Color(.18f,.29f,.22f)), leather=M("DIFINDER_Leather",new Color(.32f,.17f,.09f));
