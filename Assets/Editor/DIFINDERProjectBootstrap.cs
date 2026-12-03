@@ -39,10 +39,10 @@ public static class DIFINDERProjectBootstrap
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         scene.name = "DIFINDER_Arena";
 
-        CreateEnvironment();
+        Light directionalLight = CreateEnvironment();
         Transform[] route = CreateRoute();
         CreateBuildNodes();
-        CreateManagers(route, enemyPrefab, commandoPrefab, sniperPrefab);
+        CreateManagers(route, enemyPrefab, commandoPrefab, sniperPrefab, directionalLight);
         CreateCamera();
         CreateQuickControls();
 
@@ -244,7 +244,7 @@ public static class DIFINDERProjectBootstrap
         return result;
     }
 
-    private static void CreateEnvironment()
+    private static Light CreateEnvironment()
     {
         GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
         ground.name = "ArenaGround";
@@ -256,6 +256,7 @@ public static class DIFINDERProjectBootstrap
         Light light = lightObject.AddComponent<Light>();
         light.type = LightType.Directional;
         light.intensity = 1.2f;
+        return light;
     }
 
     private static Transform[] CreateRoute()
@@ -294,7 +295,9 @@ public static class DIFINDERProjectBootstrap
             node.name = "BuildNode_" + (i + 1);
             node.transform.position = positions[i];
             node.transform.localScale = new Vector3(1.2f, 0.5f, 1.2f);
-            node.AddComponent<BuildNode>();
+            BuildNode buildNode = node.AddComponent<BuildNode>();
+            // Place tower bottoms at the top surface of the build platform.
+            buildNode.buildOffset = new Vector3(0f, 0.525f, 0f);
         }
 
         GameObject baseObject = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -303,7 +306,7 @@ public static class DIFINDERProjectBootstrap
         baseObject.transform.localScale = new Vector3(2f, 1.6f, 2f);
     }
 
-    private static void CreateManagers(Transform[] route, GameObject enemyPrefab, GameObject commandoPrefab, GameObject sniperPrefab)
+    private static void CreateManagers(Transform[] route, GameObject enemyPrefab, GameObject commandoPrefab, GameObject sniperPrefab, Light directionalLight)
     {
         GameObject systems = new GameObject("DIFINDER_Systems");
         systems.AddComponent<GameManager>();
@@ -315,6 +318,7 @@ public static class DIFINDERProjectBootstrap
         LevelManager levelManager = systems.AddComponent<LevelManager>();
         SerializedObject levelSerialized = new SerializedObject(levelManager);
         levelSerialized.FindProperty("currentLevelIndex").intValue = 1;
+        levelSerialized.FindProperty("directionalLight").objectReferenceValue = directionalLight;
         SerializedProperty levelEntries = levelSerialized.FindProperty("levels");
         levelEntries.arraySize = 1;
         SerializedProperty firstLevel = levelEntries.GetArrayElementAtIndex(0);
