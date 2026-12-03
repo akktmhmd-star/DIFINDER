@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - work/guardian3d-stabilization
   pull_request:
     branches:
       - main
