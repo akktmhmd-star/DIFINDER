@@ -43,12 +43,18 @@ public class SaveSystem : MonoBehaviour
         LoadGame();
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
     public void SaveGame()
     {
         if (CurrentData == null)
-        {
             CurrentData = new PlayerSaveData();
-        }
+
+        Sanitize(CurrentData);
 
         try
         {
@@ -57,7 +63,7 @@ public class SaveSystem : MonoBehaviour
         }
         catch (Exception ex)
         {
-            Debug.LogWarning($"Failed to save game data: {ex.Message}");
+            Debug.LogWarning($"Failed to save game data: {ex.Message}", this);
         }
     }
 
@@ -74,32 +80,53 @@ public class SaveSystem : MonoBehaviour
         {
             string json = File.ReadAllText(SaveFilePath);
             PlayerSaveData loaded = JsonUtility.FromJson<PlayerSaveData>(json);
-
-            if (loaded == null)
-            {
-                CurrentData = new PlayerSaveData();
-            }
-            else
-            {
-                if (loaded.completedLevels == null)
-                    loaded.completedLevels = new List<string>();
-
-                if (loaded.researchLevels == null)
-                    loaded.researchLevels = new List<ResearchProgressEntry>();
-
-                if (loaded.highestUnlockedLevel < 1)
-                    loaded.highestUnlockedLevel = 1;
-
-                if (string.IsNullOrEmpty(loaded.selectedHeroId))
-                    loaded.selectedHeroId = "Commando";
-
-                CurrentData = loaded;
-            }
+            CurrentData = loaded ?? new PlayerSaveData();
+            Sanitize(CurrentData);
         }
         catch (Exception ex)
         {
-            Debug.LogWarning($"Failed to load save data, resetting to default: {ex.Message}");
+            Debug.LogWarning($"Failed to load save data, resetting to default: {ex.Message}", this);
             CurrentData = new PlayerSaveData();
+        }
+    }
+
+    private static void Sanitize(PlayerSaveData data)
+    {
+        if (data.completedLevels == null)
+            data.completedLevels = new List<string>();
+
+        if (data.researchLevels == null)
+            data.researchLevels = new List<ResearchProgressEntry>();
+
+        data.highestUnlockedLevel = Mathf.Max(1, data.highestUnlockedLevel);
+        data.researchPoints = Mathf.Max(0, data.researchPoints);
+
+        if (data.selectedHeroId != "Commando" && data.selectedHeroId != "Sniper")
+            data.selectedHeroId = "Commando";
+
+        data.completedLevels.RemoveAll(string.IsNullOrWhiteSpace);
+
+        for (int i = data.researchLevels.Count - 1; i >= 0; i--)
+        {
+            ResearchProgressEntry entry = data.researchLevels[i];
+            if (entry == null)
+            {
+                data.researchLevels.RemoveAt(i);
+                continue;
+            }
+
+            entry.level = Mathf.Max(0, entry.level);
+
+            // Keep one entry per research type; the earliest valid entry wins.
+            for (int j = 0; j < i; j++)
+            {
+                if (data.researchLevels[j] != null &&
+                    data.researchLevels[j].researchType == entry.researchType)
+                {
+                    data.researchLevels.RemoveAt(i);
+                    break;
+                }
+            }
         }
     }
 
@@ -116,10 +143,9 @@ public class SaveSystem : MonoBehaviour
 
         for (int i = 0; i < CurrentData.researchLevels.Count; i++)
         {
-            if (CurrentData.researchLevels[i].researchType == type)
-            {
-                return Mathf.Max(0, CurrentData.researchLevels[i].level);
-            }
+            ResearchProgressEntry entry = CurrentData.researchLevels[i];
+            if (entry != null && entry.researchType == type)
+                return Mathf.Max(0, entry.level);
         }
 
         return 0;
@@ -137,9 +163,10 @@ public class SaveSystem : MonoBehaviour
 
         for (int i = 0; i < CurrentData.researchLevels.Count; i++)
         {
-            if (CurrentData.researchLevels[i].researchType == type)
+            ResearchProgressEntry entry = CurrentData.researchLevels[i];
+            if (entry != null && entry.researchType == type)
             {
-                CurrentData.researchLevels[i].level = clampedLevel;
+                entry.level = clampedLevel;
                 SaveGame();
                 return;
             }
