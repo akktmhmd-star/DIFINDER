@@ -37,6 +37,12 @@ public class HeroSpawner : MonoBehaviour
         SpawnSelectedHero();
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
     private void Update()
     {
         if (SpawnedHero == null) return;
