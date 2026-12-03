@@ -16,10 +16,10 @@ public class ResearchNodeConfig
 {
     public ResearchType type;
     public string displayName;
-    public int maxLevel = 5;
-    public int basePointCost = 1;
-    public int costStepPerLevel = 1;
-    public float bonusPerLevel = 0.08f; // مثال: +8% لكل مستوى
+    [Min(0)] public int maxLevel = 5;
+    [Min(0)] public int basePointCost = 1;
+    [Min(0)] public int costStepPerLevel = 1;
+    [Min(0f)] public float bonusPerLevel = 0.08f;
 }
 
 public class ResearchManager : MonoBehaviour
@@ -42,10 +42,17 @@ public class ResearchManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
+        if (researchNodes == null)
+            researchNodes = new List<ResearchNodeConfig>();
+
         if (researchNodes.Count == 0)
-        {
             InitializeDefaultNodes();
-        }
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
     }
 
     private void InitializeDefaultNodes()
@@ -62,60 +69,81 @@ public class ResearchManager : MonoBehaviour
 
     public ResearchNodeConfig GetNodeConfig(ResearchType type)
     {
+        if (researchNodes == null)
+            return null;
+
         for (int i = 0; i < researchNodes.Count; i++)
         {
-            if (researchNodes[i].type == type)
-                return researchNodes[i];
+            ResearchNodeConfig config = researchNodes[i];
+            if (config != null && config.type == type)
+                return config;
         }
         return null;
     }
 
     public int GetLevel(ResearchType type)
     {
-        if (SaveSystem.Instance == null) return 0;
-        return SaveSystem.Instance.GetResearchLevel(type);
+        if (SaveSystem.Instance == null)
+            return 0;
+
+        ResearchNodeConfig config = GetNodeConfig(type);
+        int savedLevel = SaveSystem.Instance.GetResearchLevel(type);
+        return config != null ? Mathf.Clamp(savedLevel, 0, Mathf.Max(0, config.maxLevel)) : 0;
     }
 
     public int GetUpgradeCost(ResearchType type)
     {
         ResearchNodeConfig config = GetNodeConfig(type);
-        if (config == null) return 1;
+        if (config == null)
+            return int.MaxValue;
 
-        int currentLv = GetLevel(type);
-        return config.basePointCost + (currentLv * config.costStepPerLevel);
+        long cost = (long)Mathf.Max(0, config.basePointCost) +
+                    ((long)GetLevel(type) * Mathf.Max(0, config.costStepPerLevel));
+        return (int)Math.Min(int.MaxValue, cost);
     }
 
     public bool CanUpgrade(ResearchType type)
     {
         ResearchNodeConfig config = GetNodeConfig(type);
-        if (config == null || SaveSystem.Instance == null) return false;
+        if (config == null || SaveSystem.Instance == null ||
+            SaveSystem.Instance.CurrentData == null)
+            return false;
 
-        int currentLv = GetLevel(type);
-        if (currentLv >= config.maxLevel) return false;
+        int currentLevel = GetLevel(type);
+        if (currentLevel >= Mathf.Max(0, config.maxLevel))
+            return false;
 
         int cost = GetUpgradeCost(type);
-        return SaveSystem.Instance.CurrentData.researchPoints >= cost;
+        return cost >= 0 && SaveSystem.Instance.CurrentData.researchPoints >= cost;
     }
 
     public bool TryUpgradeResearch(ResearchType type)
     {
-        if (!CanUpgrade(type)) return false;
+        if (!CanUpgrade(type))
+            return false;
 
         int cost = GetUpgradeCost(type);
-        int currentLv = GetLevel(type);
+        int currentLevel = GetLevel(type);
 
-        SaveSystem.Instance.CurrentData.researchPoints -= cost;
-        SaveSystem.Instance.SetResearchLevel(type, currentLv + 1);
+        // Recheck the balance immediately before spending to avoid partial upgrades.
+        PlayerSaveData data = SaveSystem.Instance.CurrentData;
+        if (data == null || data.researchPoints < cost)
+            return false;
 
+        data.researchPoints -= cost;
+        SaveSystem.Instance.SetResearchLevel(type, currentLevel + 1);
         OnResearchUpdated?.Invoke();
         return true;
     }
 
     public void AddResearchPoints(int points)
     {
-        if (points <= 0 || SaveSystem.Instance == null) return;
+        if (points <= 0 || SaveSystem.Instance == null ||
+            SaveSystem.Instance.CurrentData == null)
+            return;
 
-        SaveSystem.Instance.CurrentData.researchPoints += points;
+        long updated = (long)SaveSystem.Instance.CurrentData.researchPoints + points;
+        SaveSystem.Instance.CurrentData.researchPoints = (int)Math.Min(int.MaxValue, updated);
         SaveSystem.Instance.SaveGame();
         OnResearchUpdated?.Invoke();
     }
@@ -123,9 +151,11 @@ public class ResearchManager : MonoBehaviour
     public float GetMultiplier(ResearchType type)
     {
         ResearchNodeConfig config = GetNodeConfig(type);
-        if (config == null) return 1f;
+        if (config == null)
+            return 1f;
 
-        int lv = GetLevel(type);
-        return 1f + (lv * config.bonusPerLevel);
+        int level = GetLevel(type);
+        float bonus = Mathf.Max(0f, config.bonusPerLevel);
+        return Mathf.Max(1f, 1f + (level * bonus));
     }
 }
