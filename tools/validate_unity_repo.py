@@ -129,7 +129,7 @@ regression_contracts = {
     "Assets/Scripts/Levels/LevelManager.cs": [
         "sceneLoaded += HandleSceneLoaded",
         "SaveSystem.Instance.CompleteLevel(",
-        "definition.sceneName != scene.name",
+        "level.sceneName == scene.name",
     ],
     "Assets/Scripts/Core/GameManager.cs": [
         "ResearchType.StartingGoldBoost",
