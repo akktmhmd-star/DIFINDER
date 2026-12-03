@@ -16,11 +16,11 @@ public class LevelDefinition
 {
     public int levelIndex = 1;
     public string levelTitle = "Forest Outpost";
-    public string sceneName = "Level1_Forest";
+    public string sceneName = "DIFINDER_Arena";
     public EnvironmentTheme theme = EnvironmentTheme.Forest;
-    public int startingGold = 600;
-    public int startingBaseHealth = 20;
-    public int researchPointsReward = 1;
+    [Min(0)] public int startingGold = 600;
+    [Min(1)] public int startingBaseHealth = 20;
+    [Min(0)] public int researchPointsReward = 1;
 }
 
 public class LevelManager : MonoBehaviour
@@ -43,7 +43,9 @@ public class LevelManager : MonoBehaviour
     public Color snowFogColor = new Color(0.75f, 0.85f, 0.94f);
     public Color alienFogColor = new Color(0.28f, 0.14f, 0.38f);
 
-    public float fogDensity = 0.008f;
+    [Min(0f)] public float fogDensity = 0.008f;
+
+    private bool sceneConfigured;
 
     private void Awake()
     {
@@ -58,114 +60,120 @@ public class LevelManager : MonoBehaviour
         SceneManager.sceneLoaded += HandleSceneLoaded;
     }
 
+    private void Start()
+    {
+        // Initial active scene loaded before this manager subscribed.
+        ConfigureForScene(SceneManager.GetActiveScene());
+    }
+
     private void OnDestroy()
     {
         if (Instance == this)
         {
             SceneManager.sceneLoaded -= HandleSceneLoaded;
+            Instance = null;
         }
     }
 
-    private void Start()
+    private LevelDefinition FindLevel(int index)
     {
-        LevelDefinition activeDef = GetLevelDefinition(currentLevelIndex);
-        if (activeDef != null)
-        {
-            ApplyEnvironmentTheme(activeDef.theme);
-            ApplyLevelStatsToGameManager(activeDef);
-        }
-    }
+        if (levels == null)
+            return null;
 
-    private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        LevelDefinition matched = levels.Find(l => l.sceneName == scene.name);
-        if (matched != null)
-        {
-            currentLevelIndex = matched.levelIndex;
-            ApplyEnvironmentTheme(matched.theme);
-            ApplyLevelStatsToGameManager(matched);
-        }
+        return levels.Find(level => level != null && level.levelIndex == index);
     }
 
     public LevelDefinition GetLevelDefinition(int index)
     {
-        return levels.Find(l => l.levelIndex == index);
+        return FindLevel(index);
     }
 
-    public void LoadLevelByIndex(int levelIndex)
+    public bool LoadLevelByIndex(int levelIndex)
     {
-        LevelDefinition def = GetLevelDefinition(levelIndex);
-        if (def == null)
-        {
-            Debug.LogWarning($"LevelDefinition with index {levelIndex} not found.");
-            return;
-        }
+        LevelDefinition definition = FindLevel(levelIndex);
+        if (definition == null || string.IsNullOrWhiteSpace(definition.sceneName))
+            return false;
 
-        int highestUnlocked = SaveSystem.Instance != null
+        int highestUnlocked = SaveSystem.Instance != null &&
+                              SaveSystem.Instance.CurrentData != null
             ? SaveSystem.Instance.CurrentData.highestUnlockedLevel
             : 1;
 
         if (levelIndex > highestUnlocked)
         {
-            Debug.Log($"Level {levelIndex} is still locked.");
-            return;
+            Debug.Log($"Level {levelIndex} is still locked.", this);
+            return false;
         }
 
         currentLevelIndex = levelIndex;
-        ApplyEnvironmentTheme(def.theme);
-
-        if (!string.IsNullOrEmpty(def.sceneName))
-        {
-            SceneManager.LoadScene(def.sceneName);
-        }
+        sceneConfigured = false;
+        SceneManager.LoadScene(definition.sceneName);
+        return true;
     }
 
     public void LoadNextLevel()
     {
-        int nextIndex = currentLevelIndex + 1;
-        LevelDefinition nextDef = GetLevelDefinition(nextIndex);
-        if (nextDef != null)
-        {
-            LoadLevelByIndex(nextIndex);
-        }
+        if (LoadLevelByIndex(currentLevelIndex + 1))
+            return;
+
+        Debug.Log("No next unlocked level is configured.", this);
     }
 
     public void CompleteCurrentLevel()
     {
-        LevelDefinition def = GetLevelDefinition(currentLevelIndex);
-        string levelKey = def != null ? def.levelTitle : $"Level_{currentLevelIndex}";
-        int rewardPoints = def != null ? Mathf.Max(1, def.researchPointsReward) : 1;
-
-        if (SaveSystem.Instance != null)
+        LevelDefinition definition = FindLevel(currentLevelIndex);
+        if (definition == null || SaveSystem.Instance == null)
         {
-            PlayerSaveData data = SaveSystem.Instance.CurrentData;
-            if (!data.completedLevels.Contains(levelKey))
-            {
-                data.completedLevels.Add(levelKey);
-
-                if (ResearchManager.Instance != null)
-                {
-                    ResearchManager.Instance.AddResearchPoints(rewardPoints);
-                }
-                else
-                {
-                    data.researchPoints += rewardPoints;
-                }
-            }
-
-            if (currentLevelIndex + 1 > data.highestUnlockedLevel)
-            {
-                data.highestUnlockedLevel = currentLevelIndex + 1;
-            }
-
-            SaveSystem.Instance.SaveGame();
+            Debug.LogWarning("Cannot complete level: level definition or SaveSystem is missing.", this);
+            return;
         }
+
+        SaveSystem.Instance.CompleteLevel(
+            definition.levelIndex.ToString(),
+            definition.levelIndex + 1,
+            Mathf.Max(0, definition.researchPointsReward));
+    }
+
+    private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        ConfigureForScene(scene);
+    }
+
+    private void ConfigureForScene(Scene scene)
+    {
+        if (sceneConfigured || levels == null)
+            return;
+
+        LevelDefinition definition = levels.Find(level =>
+            level != null && level.levelIndex == currentLevelIndex &&
+            level.sceneName == scene.name);
+
+        if (definition == null)
+        {
+            definition = levels.Find(level => level != null && level.sceneName == scene.name);
+            if (definition != null)
+                currentLevelIndex = definition.levelIndex;
+        }
+
+        if (definition == null)
+            return;
+
+        ApplyEnvironmentTheme(definition.theme);
+
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.ConfigureLevel(
+                definition.startingGold,
+                definition.startingBaseHealth);
+        }
+
+        sceneConfigured = true;
     }
 
     public void ApplyEnvironmentTheme(EnvironmentTheme theme)
     {
         RenderSettings.fog = true;
-        RenderSettings.fogDensity = fogDensity;
+        RenderSettings.fogDensity = Mathf.Max(0f, fogDensity);
 
         Color ambient;
         Color fog;
@@ -178,19 +186,16 @@ public class LevelManager : MonoBehaviour
                 fog = forestFogColor;
                 lightColor = new Color(1f, 0.96f, 0.86f);
                 break;
-
             case EnvironmentTheme.Desert:
                 ambient = desertAmbientColor;
                 fog = desertFogColor;
                 lightColor = new Color(1f, 0.90f, 0.72f);
                 break;
-
             case EnvironmentTheme.SnowBase:
                 ambient = snowAmbientColor;
                 fog = snowFogColor;
                 lightColor = new Color(0.90f, 0.96f, 1f);
                 break;
-
             case EnvironmentTheme.AlienPlanet:
             default:
                 ambient = alienAmbientColor;
@@ -203,24 +208,6 @@ public class LevelManager : MonoBehaviour
         RenderSettings.fogColor = fog;
 
         if (directionalLight != null)
-        {
             directionalLight.color = lightColor;
-        }
-    }
-
-    private void ApplyLevelStatsToGameManager(LevelDefinition def)
-    {
-        if (GameManager.Instance == null || def == null) return;
-
-        float goldMult = ResearchManager.Instance != null
-            ? ResearchManager.Instance.GetMultiplier(ResearchType.StartingGoldBoost)
-            : 1f;
-
-        float armorMult = ResearchManager.Instance != null
-            ? ResearchManager.Instance.GetMultiplier(ResearchType.BaseFortressArmor)
-            : 1f;
-
-        GameManager.Instance.playerGold = Mathf.Max(50, Mathf.RoundToInt(def.startingGold * goldMult));
-        GameManager.Instance.baseHealth = Mathf.Max(1, Mathf.RoundToInt(def.startingBaseHealth * armorMult));
     }
 }
