@@ -49,6 +49,10 @@ contracts = {
     "Assets/Scripts/Core/WaveManager.cs": [
         "OnWaveProgressChanged", "StartNextWave(", "OnEnemyDied", "TriggerVictory(",
     ],
+    "Assets/Editor/DIFINDERCloudBuildHooks.cs": [
+        "public static void PreExport()",
+        "DIFINDERProjectBootstrap.PrepareForCloudBuild()",
+    ],
     "Assets/Editor/DIFINDERProjectBootstrap.cs": [
         "GenerateStarterArena(", "DIFINDER_Arena.unity", "CreateEnemyPrefab(",
         "CreateTowerPrefabs(", "CreateHeroPrefab(", "HeroSpawner", "HeroSpawnPoint",
@@ -156,6 +160,7 @@ regression_contracts = {
         "buildNode.buildOffset = new Vector3(0f, 0.525f, 0f)",
         "controller.ApplyIsometricRotation()",
         "private static void RegisterBuildScene()",
+        "public static void PrepareForCloudBuild()",
         "new List<EditorBuildSettingsScene>(current)",
     ],
     "Assets/Scripts/Camera/IsometricCameraController.cs": [
@@ -219,6 +224,7 @@ required_project_items = [
     "ProjectSettings/ProjectVersion.txt",
     "Assets/Scenes",
     "Assets/Editor/DIFINDERProjectBootstrap.cs",
+    "Assets/Editor/DIFINDERCloudBuildHooks.cs",
     "UNITY_CLOUD_SETUP.md",
     "ProjectSettings/EditorBuildSettings.asset",
 ]
@@ -239,6 +245,7 @@ else:
         print("ERROR: project is not pinned to Unity 6.3 LTS.")
         sys.exit(1)
     print("PASS: Unity 6.3 project scaffold, package manifest, and scene bootstrap are present.")
+    print("PASS: explicit Cloud Build Pre-export hook is present; configure DIFINDERCloudBuildHooks.PreExport in the build target.")
     generated_scenes = list((ROOT / "Assets/Scenes").glob("*.unity"))
     build_settings = read("ProjectSettings/EditorBuildSettings.asset")
     if not generated_scenes or "m_Scenes: []" in build_settings:
