@@ -23,7 +23,9 @@ public class Tower : MonoBehaviour
     [Range(0.1f, 1f)]
     public float sellRefundRatio = 0.7f;
 
-    public int BuildCost => Mathf.Max(0, baseCost);\n\n    public int CurrentLevel { get; private set; } = 1;
+    public int BuildCost => Mathf.Max(0, baseCost);
+
+    public int CurrentLevel { get; private set; } = 1;
     public int TotalInvested { get; private set; }
     public BuildNode ParentNode { get; private set; }
 
