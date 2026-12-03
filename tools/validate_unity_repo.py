@@ -52,6 +52,9 @@ contracts = {
     "Assets/Editor/DIFINDERCloudBuildHooks.cs": [
         "public static void PreExport()",
         "DIFINDERProjectBootstrap.PrepareForCloudBuild()",
+        "IPreprocessBuildWithReport",
+        "DIFINDERBuildScenePreprocessor",
+        "report.summary.platform != BuildTarget.WebGL",
     ],
     "Assets/Editor/DIFINDERProjectBootstrap.cs": [
         "GenerateStarterArena(", "DIFINDER_Arena.unity", "CreateEnemyPrefab(",
@@ -209,6 +212,21 @@ for hero_path in ("Assets/Scripts/Heroes/CommandoHero.cs", "Assets/Scripts/Heroe
     if 'CompareTag("Enemy")' in read(hero_path):
         failed.append((hero_path, ['remove the undefined-tag dependency CompareTag("Enemy")']))
 
+# Build-regression checks for the failures observed in Unity Cloud Build.
+wave_source = read("Assets/Scripts/Core/WaveManager.cs")
+if "yield break;" not in wave_source:
+    failed.append(("Assets/Scripts/Core/WaveManager.cs", ["iterator termination must use yield break"]))
+
+for tower_path in (
+    "Assets/Scripts/Towers/MachineGunTower.cs",
+    "Assets/Scripts/Towers/IceTower.cs",
+    "Assets/Scripts/Towers/RocketTower.cs",
+):
+    tower_source = read(tower_path)
+    if "ParticleSystem" in tower_source:
+        failed.append((tower_path, ["remove direct ParticleSystem type dependency; use the optional Component VFX field"]))
+
+
 if failed:
     print("ERROR: cross-system API contract checks failed:")
     for path, missing in failed:
@@ -241,10 +259,17 @@ else:
     if "com.unity.textmeshpro" not in manifest.get("dependencies", {}):
         print("ERROR: TextMeshPro package dependency is missing.")
         sys.exit(1)
-    if "6000.3" not in read("ProjectSettings/ProjectVersion.txt"):
-        print("ERROR: project is not pinned to Unity 6.3 LTS.")
+    project_version = read("ProjectSettings/ProjectVersion.txt").strip()
+    if project_version != "m_EditorVersion: 6000.3.29f1":
+        print("ERROR: project editor version must be pinned to Unity 6000.3.29f1.")
         sys.exit(1)
-    print("PASS: Unity 6.3 project scaffold, package manifest, and scene bootstrap are present.")
+    setup_doc = read("UNITY_CLOUD_SETUP.md")
+    readme_doc = read("README.md")
+    for document_path, document in (("UNITY_CLOUD_SETUP.md", setup_doc), ("README.md", readme_doc)):
+        if "6000.3.29f1" not in document:
+            print(f"ERROR: {document_path} does not match the pinned Unity editor version.")
+            sys.exit(1)
+    print("PASS: Unity 6000.3.29f1 project scaffold, package manifest, and scene bootstrap are aligned.")
     print("PASS: explicit Cloud Build Pre-export hook is present; configure DIFINDERCloudBuildHooks.PreExport in the build target.")
     generated_scenes = list((ROOT / "Assets/Scenes").glob("*.unity"))
     build_settings = read("ProjectSettings/EditorBuildSettings.asset")
