@@ -57,6 +57,7 @@ contracts = {
     "Assets/Scripts/UI/DIFINDERQuickControls.cs": [
         "Start Next Wave", "BuildManager", "Resources.Load<GameObject>",
         "HeroSpawner", "selectedHeroId = \"Commando\"", "selectedHeroId = \"Sniper\"", "SpawnSelectedHero(",
+        "TryUpgradeResearch(", "Research Points:",
     ],
     "Assets/Scripts/UI/WaveUI.cs": [
         "OnWaveProgressChanged", "StartNextWave(", "IsWaveActive",
@@ -82,6 +83,12 @@ contracts = {
     ],
     "Assets/Scripts/Core/GameManager.cs": [
         "StartingGoldBoost", "BaseFortressArmor", "ConfigureLevel(",
+    ],
+    "Assets/Scripts/Towers/Tower.cs": [
+        "ResearchType.DamageBoost", "ResearchType.RangeBoost", "EffectiveDamage", "EffectiveRange",
+    ],
+    "Assets/Scripts/Heroes/HeroController.cs": [
+        "ResearchType.HeroSkillBoost", "HeroPowerMultiplier",
     ],
     "Assets/Scripts/Heroes/CommandoHero.cs": [
         "GetComponentInParent<EnemyHealth>()", "DamageEnemiesInRadius(", "FindNearestEnemy(",
@@ -135,6 +142,13 @@ regression_contracts = {
         "ResearchType.StartingGoldBoost",
         "ResearchType.BaseFortressArmor",
         "ScaleResource(",
+    ],
+    "Assets/Scripts/Heroes/HeroController.cs": [
+        "ResearchType.HeroSkillBoost",
+    ],
+    "Assets/Scripts/Towers/Tower.cs": [
+        "ResearchType.DamageBoost",
+        "ResearchType.RangeBoost",
     ],
 }
 
