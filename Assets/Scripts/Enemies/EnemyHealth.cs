@@ -51,7 +51,7 @@ public class EnemyHealth : MonoBehaviour, IPoolable
         OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
 
         if (CurrentHealth == 0)
-            Die(grantRewards: true);
+            Die(grantGold: true);
     }
 
     public void Die(bool grantGold)
