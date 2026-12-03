@@ -140,6 +140,16 @@ regression_contracts = {
         "SaveSystem.Instance.CompleteLevel(",
         "level.sceneName == scene.name",
     ],
+    "Assets/Editor/DIFINDERProjectBootstrap.cs": [
+        "Light directionalLight = CreateEnvironment()",
+        "CreateManagers(route, enemyPrefab, commandoPrefab, sniperPrefab, directionalLight)",
+        'FindProperty("directionalLight").objectReferenceValue = directionalLight',
+        "buildNode.buildOffset = new Vector3(0f, 0.525f, 0f)",
+        "controller.ApplyIsometricRotation()",
+    ],
+    "Assets/Scripts/Camera/IsometricCameraController.cs": [
+        "public void ApplyIsometricRotation()",
+    ],
     "Assets/Scripts/Core/GameManager.cs": [
         "ResearchType.StartingGoldBoost",
         "ResearchType.BaseFortressArmor",
