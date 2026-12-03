@@ -376,6 +376,7 @@ public static class DIFINDERProjectBootstrap
         IsometricCameraController controller = cameraObject.AddComponent<IsometricCameraController>();
         controller.yawAngle = 37f;
         controller.pitchAngle = 42f;
+        controller.ApplyIsometricRotation();
     }
 
     private static void CreateQuickControls()
