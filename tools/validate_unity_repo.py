@@ -104,6 +104,18 @@ regression_contracts = {
         "routeWaypoints",
         "enemyHealth.IsDead",
     ],
+    "Assets/Scripts/Progression/ResearchManager.cs": [
+        "config != null",
+        "TryUpgradeResearch(",
+        "Math.Min(int.MaxValue, cost)",
+        "SaveSystem.Instance.CurrentData",
+    ],
+    "Assets/Scripts/Progression/SaveSystem.cs": [
+        "Sanitize(CurrentData)",
+        "entry != null",
+        "data.researchPoints = Mathf.Max(0, data.researchPoints)",
+        "if (Instance == this)",
+    ],
 }
 
 for relative_path, required_symbols in regression_contracts.items():
