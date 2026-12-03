@@ -40,6 +40,11 @@ public class BuildManager : MonoBehaviour
         OnSelectionCleared?.Invoke();
     }
 
+    public Tower GetSelectedTowerPrefab()
+    {
+        return SelectedTowerPrefab;
+    }
+
     public void ClearSelectedTowerPrefab()
     {
         SelectedTowerPrefab = null;
