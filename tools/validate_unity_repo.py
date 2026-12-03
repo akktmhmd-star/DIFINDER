@@ -84,7 +84,7 @@ contracts = {
     "Assets/Scripts/Core/GameManager.cs": [
         "StartingGoldBoost", "BaseFortressArmor", "ConfigureLevel(",
     ],
-    "Assets/Scripts/Towers/Tower.cs": [
+    "Assets/Editor/DIFINDERStylizedAssets.cs": [\n        "BuildEnemy(", "BuildHero(", "BuildTower(", "BuildProjectile(", "BuildFortress(",\n        "DIFINDER_Stone", "DIFINDER_Gold", "Reinforcement_", "CornerTower_",\n    ],\n    "Assets/Editor/DIFINDERProjectBootstrap.cs": [\n        "DIFINDERStylizedAssets.BuildEnemy(enemy)", "DIFINDERStylizedAssets.BuildHero(hero, !isCommando)",\n        "DIFINDERStylizedAssets.BuildTower(towerObject, i)", "DIFINDERStylizedAssets.BuildProjectile(bullet, false)",\n        "DIFINDERStylizedAssets.BuildFortress(baseObject)",\n    ],\n    "Assets/Scripts/Towers/Tower.cs": [
         "ResearchType.DamageBoost", "ResearchType.RangeBoost", "EffectiveDamage", "EffectiveRange",
     ],
     "Assets/Scripts/Heroes/HeroController.cs": [
