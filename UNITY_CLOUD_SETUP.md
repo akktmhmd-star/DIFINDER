@@ -23,8 +23,8 @@ Unity Cloud is not a browser-hosted full Unity Editor. Use the Unity Editor to a
 2. Connect the GitHub provider and authorize `akktmhmd-star/DIFINDER`.
 3. Select `work/guardian3d-stabilization` for validation.
 4. Select Unity Editor `6000.3.29f1` (Unity 6.3 LTS).
-5. Open the build target's **Advanced settings** and set **Pre-export method** to exactly `DIFINDERCloudBuildHooks.PreExport`. This method creates the starter arena and prefabs in the cloud editor, registers `Assets/Scenes/DIFINDER_Arena.unity` in Build Settings, and stops the build with a clear error if registration fails.
-6. Leave the Advanced settings **Scenes override** empty unless you intentionally configure a scene list; the pre-export hook registers the project's starter scene. If you use a dashboard scene override, include `DIFINDER_Arena.unity` (relative to Assets).
+5. Open the build target's **Advanced settings** and set **Pre-export method** to exactly `DIFINDERCloudBuildHooks.PreExport`. This method creates/repairs the starter prefabs, generates the starter arena if it is absent, registers `Assets/Scenes/DIFINDER_Arena.unity` in Build Settings, and stops the build with a clear error if registration fails. A second Unity `IPreprocessBuildWithReport` callback validates WebGL builds as a fallback.
+6. Leave the Advanced settings **Scenes** list unset so Build Automation uses the scene registered in Editor Build Settings. If you intentionally use a Dashboard scene override, include `DIFINDER_Arena.unity` (path relative to `Assets`); a configured Dashboard list overrides the Editor Build Settings scene list.
 7. Start one manual WebGL build after saving the target. Keep automatic builds disabled until the first build succeeds to conserve free build minutes.
 
 ## Free-tier safeguards
