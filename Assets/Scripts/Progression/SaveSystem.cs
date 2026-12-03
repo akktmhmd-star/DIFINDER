@@ -130,6 +130,42 @@ public class SaveSystem : MonoBehaviour
         }
     }
 
+    public void CompleteLevel(string levelId, int nextUnlockedLevel, int researchPointReward)
+    {
+        if (string.IsNullOrWhiteSpace(levelId))
+            return;
+
+        if (CurrentData == null)
+            CurrentData = new PlayerSaveData();
+
+        if (CurrentData.completedLevels == null)
+            CurrentData.completedLevels = new List<string>();
+
+        // A repeated victory callback or scene reload must not grant the reward twice.
+        if (CurrentData.completedLevels.Contains(levelId))
+            return;
+
+        CurrentData.completedLevels.Add(levelId);
+        CurrentData.highestUnlockedLevel = Mathf.Max(
+            CurrentData.highestUnlockedLevel,
+            Mathf.Max(1, nextUnlockedLevel));
+        CurrentData.researchPoints = (int)Math.Min(
+            int.MaxValue,
+            (long)Mathf.Max(0, CurrentData.researchPoints) + Mathf.Max(0, researchPointReward));
+        SaveGame();
+    }
+
+    public void UnlockLevelIndex(int levelIndex)
+    {
+        if (CurrentData == null)
+            CurrentData = new PlayerSaveData();
+
+        CurrentData.highestUnlockedLevel = Mathf.Max(
+            CurrentData.highestUnlockedLevel,
+            Mathf.Max(1, levelIndex));
+        SaveGame();
+    }
+
     public void ResetSaveData()
     {
         CurrentData = new PlayerSaveData();
