@@ -8,6 +8,9 @@ public class ResearchProgressEntry
 {
     public ResearchType researchType;
     public int level;
+
+    // Legacy field retained only to migrate saves written by the previous string-ID schema.
+    public string id;
 }
 
 [Serializable]
@@ -15,6 +18,10 @@ public class PlayerSaveData
 {
     public string selectedHeroId = "Commando";
     public int highestUnlockedLevel = 1;
+
+    // Legacy fields from the earlier save format.
+    public string selectedHero;
+    public int unlockedLevelIndex;
     public int researchPoints = 0;
     public List<string> completedLevels = new List<string>();
     public List<ResearchProgressEntry> researchLevels = new List<ResearchProgressEntry>();
@@ -98,11 +105,23 @@ public class SaveSystem : MonoBehaviour
         if (data.researchLevels == null)
             data.researchLevels = new List<ResearchProgressEntry>();
 
+        // Migrate the previous zero-based unlock index and selected-hero field.
+        if (data.unlockedLevelIndex > 0)
+            data.highestUnlockedLevel = Mathf.Max(data.highestUnlockedLevel, data.unlockedLevelIndex + 1);
+
         data.highestUnlockedLevel = Mathf.Max(1, data.highestUnlockedLevel);
         data.researchPoints = Mathf.Max(0, data.researchPoints);
 
+        if (data.selectedHero == "Sniper")
+            data.selectedHeroId = "Sniper";
+        else if (data.selectedHero == "Commando" && string.IsNullOrWhiteSpace(data.selectedHeroId))
+            data.selectedHeroId = "Commando";
+
         if (data.selectedHeroId != "Commando" && data.selectedHeroId != "Sniper")
             data.selectedHeroId = "Commando";
+
+        data.selectedHero = null;
+        data.unlockedLevelIndex = 0;
 
         data.completedLevels.RemoveAll(string.IsNullOrWhiteSpace);
 
@@ -116,6 +135,16 @@ public class SaveSystem : MonoBehaviour
             }
 
             entry.level = Mathf.Max(0, entry.level);
+
+            if (!string.IsNullOrWhiteSpace(entry.id))
+            {
+                if (Enum.TryParse(entry.id, true, out ResearchType legacyType) &&
+                    Enum.IsDefined(typeof(ResearchType), legacyType))
+                {
+                    entry.researchType = legacyType;
+                }
+                entry.id = null;
+            }
 
             // Keep one entry per research type; the earliest valid entry wins.
             for (int j = 0; j < i; j++)
