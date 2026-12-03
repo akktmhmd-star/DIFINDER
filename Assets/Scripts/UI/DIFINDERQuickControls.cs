@@ -2,6 +2,14 @@ using UnityEngine;
 
 public class DIFINDERQuickControls : MonoBehaviour
 {
+    private static readonly Rect QuickControlsBounds = new Rect(12f, 12f, 270f, 455f);
+
+    public static bool IsPointerOverControls(Vector2 screenPosition)
+    {
+        Vector2 guiPosition = new Vector2(screenPosition.x, Screen.height - screenPosition.y);
+        return QuickControlsBounds.Contains(guiPosition);
+    }
+
     private BuildManager buildManager;
     private WaveManager waveManager;
     private GameManager gameManager;
