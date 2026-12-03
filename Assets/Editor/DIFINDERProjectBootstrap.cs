@@ -27,7 +27,8 @@ public static class DIFINDERProjectBootstrap
         EnsureFolder(ResourceRoot + "/Enemies");
         EnsureFolder(ResourceRoot + "/Projectiles");
         EnsureFolder(ResourceRoot + "/Towers");
-        EnsureFolder(ResourceRoot + "/Heroes");\n        EnsureFolder(ResourceRoot + "/Materials");
+        EnsureFolder(ResourceRoot + "/Heroes");
+        EnsureFolder(ResourceRoot + "/Materials");
 
         GameObject enemyPrefab = CreateEnemyPrefab();
         GameObject bulletPrefab = CreateBulletPrefab();
@@ -113,7 +114,8 @@ public static class DIFINDERProjectBootstrap
 
         GameObject enemy = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         enemy.name = "BasicEnemy";
-        enemy.transform.localScale = new Vector3(0.8f, 0.8f, 0.8f);\n        DIFINDERStylizedAssets.BuildEnemy(enemy);
+        enemy.transform.localScale = new Vector3(0.8f, 0.8f, 0.8f);
+        DIFINDERStylizedAssets.BuildEnemy(enemy);
         EnemyHealth health = enemy.AddComponent<EnemyHealth>();
         health.maxHealth = 100;
         health.goldReward = 15;
@@ -133,7 +135,8 @@ public static class DIFINDERProjectBootstrap
 
         GameObject bullet = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         bullet.name = "BasicBullet";
-        bullet.transform.localScale = Vector3.one;\n        DIFINDERStylizedAssets.BuildProjectile(bullet, false);
+        bullet.transform.localScale = Vector3.one;
+        DIFINDERStylizedAssets.BuildProjectile(bullet, false);
         Collider collider = bullet.GetComponent<Collider>();
         if (collider != null) Object.DestroyImmediate(collider);
         bullet.AddComponent<BulletProjectile>();
@@ -150,7 +153,8 @@ public static class DIFINDERProjectBootstrap
 
         GameObject rocket = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         rocket.name = "BasicRocket";
-        rocket.transform.localScale = Vector3.one;\n        DIFINDERStylizedAssets.BuildProjectile(rocket, true);
+        rocket.transform.localScale = Vector3.one;
+        DIFINDERStylizedAssets.BuildProjectile(rocket, true);
         Collider collider = rocket.GetComponent<Collider>();
         if (collider != null) Object.DestroyImmediate(collider);
         rocket.AddComponent<RocketProjectile>();
@@ -167,7 +171,8 @@ public static class DIFINDERProjectBootstrap
 
         GameObject hero = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         hero.name = heroName;
-        hero.transform.localScale = new Vector3(0.8f, 1f, 0.8f);\n        DIFINDERStylizedAssets.BuildHero(hero, !isCommando);
+        hero.transform.localScale = new Vector3(0.8f, 1f, 0.8f);
+        DIFINDERStylizedAssets.BuildHero(hero, !isCommando);
 
         if (isCommando)
         {
@@ -204,7 +209,8 @@ public static class DIFINDERProjectBootstrap
 
             GameObject towerObject = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             towerObject.name = names[i];
-            towerObject.transform.localScale = Vector3.one;\n            DIFINDERStylizedAssets.BuildTower(towerObject, i);
+            towerObject.transform.localScale = Vector3.one;
+            DIFINDERStylizedAssets.BuildTower(towerObject, i);
             Tower tower = towerObject.AddComponent<Tower>();
             tower.towerName = names[i];
             tower.baseCost = i == 0 ? 100 : (i == 1 ? 140 : (i == 2 ? 180 : 220));
@@ -315,7 +321,8 @@ public static class DIFINDERProjectBootstrap
         GameObject baseObject = GameObject.CreatePrimitive(PrimitiveType.Cube);
         baseObject.name = "FortressBase";
         baseObject.transform.position = new Vector3(5f, 0.8f, 4f);
-        baseObject.transform.localScale = new Vector3(2f, 1.6f, 2f);\n        DIFINDERStylizedAssets.BuildFortress(baseObject);
+        baseObject.transform.localScale = new Vector3(2f, 1.6f, 2f);
+        DIFINDERStylizedAssets.BuildFortress(baseObject);
     }
 
     private static void CreateManagers(Transform[] route, GameObject enemyPrefab, GameObject commandoPrefab, GameObject sniperPrefab, Light directionalLight)
