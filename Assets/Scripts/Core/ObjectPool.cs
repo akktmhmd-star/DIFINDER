@@ -143,7 +143,7 @@ public class ObjectPool : MonoBehaviour
 
         for (int i = 0; i < components.Length; i++)
         {
-            if (components[i] != null)
+            if (components[i] is UnityEngine.Object componentObject && componentObject != null)
                 components[i].OnSpawned();
         }
     }
@@ -155,7 +155,7 @@ public class ObjectPool : MonoBehaviour
 
         for (int i = 0; i < components.Length; i++)
         {
-            if (components[i] != null)
+            if (components[i] is UnityEngine.Object componentObject && componentObject != null)
                 components[i].OnDespawned();
         }
     }
