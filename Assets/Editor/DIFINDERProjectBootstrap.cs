@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using UnityEditor.Build;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -53,6 +54,30 @@ public static class DIFINDERProjectBootstrap
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         Debug.Log("DIFINDER starter arena generated. Select the scene and press Play.");
+    }
+
+    public static void PrepareForCloudBuild()
+    {
+        EnsureFolder("Assets/Scenes");
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) == null)
+            GenerateStarterArena();
+        else
+        {
+            RegisterBuildScene();
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+        }
+
+        SceneAsset scene = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
+        bool registered = false;
+        foreach (EditorBuildSettingsScene buildScene in EditorBuildSettings.scenes)
+            if (buildScene.enabled && buildScene.path == ScenePath)
+                registered = true;
+
+        if (scene == null || !registered)
+            throw new BuildFailedException("DIFINDER Cloud Build preparation failed: starter arena scene is missing or not enabled in Build Settings.");
+
+        Debug.Log("DIFINDER Cloud Build preparation passed: " + ScenePath);
     }
 
     private static void EnsureStarterScene()
