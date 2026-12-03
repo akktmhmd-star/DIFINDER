@@ -24,19 +24,13 @@ public static class DIFINDERProjectBootstrap
     [MenuItem("Tools/DIFINDER/Generate Starter Arena")]
     public static void GenerateStarterArena()
     {
-        EnsureFolder("Assets/Scenes");
-        EnsureFolder(ResourceRoot + "/Enemies");
-        EnsureFolder(ResourceRoot + "/Projectiles");
-        EnsureFolder(ResourceRoot + "/Towers");
-        EnsureFolder(ResourceRoot + "/Heroes");
-        EnsureFolder(ResourceRoot + "/Materials");
+        EnsureStarterAssets();
 
-        GameObject enemyPrefab = CreateEnemyPrefab();
-        GameObject bulletPrefab = CreateBulletPrefab();
-        GameObject rocketPrefab = CreateRocketPrefab();
-        CreateTowerPrefabs(bulletPrefab, rocketPrefab);
-        GameObject commandoPrefab = CreateHeroPrefab(CommandoPath, "Commando", true);
-        GameObject sniperPrefab = CreateHeroPrefab(SniperPath, "Sniper", false);
+        GameObject enemyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPath);
+        GameObject bulletPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(BulletPath);
+        GameObject rocketPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(RocketPath);
+        GameObject commandoPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(CommandoPath);
+        GameObject sniperPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(SniperPath);
 
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         scene.name = "DIFINDER_Arena";
@@ -58,7 +52,12 @@ public static class DIFINDERProjectBootstrap
 
     public static void PrepareForCloudBuild()
     {
-        EnsureFolder("Assets/Scenes");
+        Debug.Log("DIFINDER Cloud Build pre-export: ensuring starter assets and scene.");
+
+        // Re-create missing prefabs/materials even when the scene already exists.
+        // Keep an existing scene intact so Cloud Build never overwrites authored level changes.
+        EnsureStarterAssets();
+
         if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) == null)
             GenerateStarterArena();
         else
@@ -78,6 +77,34 @@ public static class DIFINDERProjectBootstrap
             throw new BuildFailedException("DIFINDER Cloud Build preparation failed: starter arena scene is missing or not enabled in Build Settings.");
 
         Debug.Log("DIFINDER Cloud Build preparation passed: " + ScenePath);
+    }
+
+    private static void EnsureStarterAssets()
+    {
+        EnsureFolder("Assets/Scenes");
+        EnsureFolder(ResourceRoot + "/Enemies");
+        EnsureFolder(ResourceRoot + "/Projectiles");
+        EnsureFolder(ResourceRoot + "/Towers");
+        EnsureFolder(ResourceRoot + "/Heroes");
+        EnsureFolder(ResourceRoot + "/Materials");
+
+        GameObject enemy = CreateEnemyPrefab();
+        GameObject bullet = CreateBulletPrefab();
+        GameObject rocket = CreateRocketPrefab();
+        GameObject[] towers = CreateTowerPrefabs(bullet, rocket);
+        GameObject commando = CreateHeroPrefab(CommandoPath, "Commando", true);
+        GameObject sniper = CreateHeroPrefab(SniperPath, "Sniper", false);
+
+        if (enemy == null || bullet == null || rocket == null ||
+            commando == null || sniper == null || towers == null ||
+            towers.Length != 4 || System.Array.Exists(towers, item => item == null))
+        {
+            throw new BuildFailedException(
+                "DIFINDER Cloud Build preparation failed: one or more required starter prefabs could not be created.");
+        }
+
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
     }
 
     private static void EnsureStarterScene()
