@@ -12,12 +12,14 @@ public class ObjectPool : MonoBehaviour
     public static ObjectPool Instance;
 
     [Header("Pool Settings")]
-    public int defaultWarmupCount = 15;
-    public int maxPoolSizePerPrefab = 250;
+    [Min(0)] public int defaultWarmupCount = 15;
+    [Min(1)] public int maxPoolSizePerPrefab = 250;
 
     private readonly Dictionary<GameObject, Queue<GameObject>> pools = new Dictionary<GameObject, Queue<GameObject>>();
     private readonly Dictionary<GameObject, GameObject> instanceToPrefab = new Dictionary<GameObject, GameObject>();
     private readonly Dictionary<GameObject, Transform> prefabContainers = new Dictionary<GameObject, Transform>();
+    private readonly Dictionary<GameObject, IPoolable[]> poolableComponents = new Dictionary<GameObject, IPoolable[]>();
+    private readonly HashSet<GameObject> pooledInstances = new HashSet<GameObject>();
 
     private void Awake()
     {
@@ -31,9 +33,10 @@ public class ObjectPool : MonoBehaviour
 
     public GameObject Spawn(GameObject prefab, Vector3 position, Quaternion rotation, int warmupCount = -1)
     {
-        if (prefab == null) return null;
+        if (prefab == null)
+            return null;
 
-        int initialCount = warmupCount >= 0 ? warmupCount : defaultWarmupCount;
+        int initialCount = warmupCount >= 0 ? warmupCount : Mathf.Max(0, defaultWarmupCount);
 
         if (!pools.TryGetValue(prefab, out Queue<GameObject> queue))
         {
@@ -47,67 +50,72 @@ public class ObjectPool : MonoBehaviour
         while (queue.Count > 0 && obj == null)
         {
             obj = queue.Dequeue();
+            if (obj != null)
+                pooledInstances.Remove(obj);
         }
 
         if (obj == null)
-        {
             obj = CreateInstance(prefab);
-        }
+
+        if (obj == null)
+            return null;
 
         obj.transform.SetPositionAndRotation(position, rotation);
         obj.SetActive(true);
-
         NotifySpawned(obj);
         return obj;
     }
 
     public void Despawn(GameObject instance)
     {
-        if (instance == null) return;
+        if (instance == null || pooledInstances.Contains(instance))
+            return;
 
         NotifyDespawned(instance);
         instance.SetActive(false);
 
-        if (!instanceToPrefab.TryGetValue(instance, out GameObject prefab) || prefab == null)
+        if (!instanceToPrefab.TryGetValue(instance, out GameObject prefab) || prefab == null ||
+            !pools.TryGetValue(prefab, out Queue<GameObject> queue))
         {
+            RemoveInstanceCaches(instance);
             Destroy(instance);
             return;
         }
 
-        if (!pools.TryGetValue(prefab, out Queue<GameObject> queue))
+        if (queue.Count >= Mathf.Max(1, maxPoolSizePerPrefab))
         {
-            queue = new Queue<GameObject>();
-            pools[prefab] = queue;
-            EnsureContainer(prefab);
-        }
-
-        if (queue.Count >= maxPoolSizePerPrefab)
-        {
-            instanceToPrefab.Remove(instance);
+            RemoveInstanceCaches(instance);
             Destroy(instance);
             return;
         }
 
         if (prefabContainers.TryGetValue(prefab, out Transform container) && container != null)
-        {
             instance.transform.SetParent(container, false);
-        }
 
+        pooledInstances.Add(instance);
         queue.Enqueue(instance);
     }
 
     private GameObject CreateInstance(GameObject prefab)
     {
+        if (prefab == null)
+            return null;
+
         EnsureContainer(prefab);
-        Transform parent = prefabContainers.TryGetValue(prefab, out Transform c) ? c : transform;
+        Transform parent = prefabContainers.TryGetValue(prefab, out Transform container) ? container : transform;
         GameObject obj = Instantiate(prefab, parent);
+        if (obj == null)
+            return null;
+
         instanceToPrefab[obj] = prefab;
+        poolableComponents[obj] = obj.GetComponents<IPoolable>();
         return obj;
     }
 
     private void EnsureContainer(GameObject prefab)
     {
-        if (prefabContainers.ContainsKey(prefab)) return;
+        if (prefabContainers.ContainsKey(prefab))
+            return;
 
         GameObject containerObj = new GameObject($"Pool_{prefab.name}");
         containerObj.transform.SetParent(transform, false);
@@ -119,26 +127,52 @@ public class ObjectPool : MonoBehaviour
         for (int i = 0; i < count; i++)
         {
             GameObject obj = CreateInstance(prefab);
+            if (obj == null)
+                continue;
+
             obj.SetActive(false);
+            pooledInstances.Add(obj);
             queue.Enqueue(obj);
         }
     }
 
     private void NotifySpawned(GameObject obj)
     {
-        IPoolable[] poolables = obj.GetComponents<IPoolable>();
-        for (int i = 0; i < poolables.Length; i++)
+        if (obj == null || !poolableComponents.TryGetValue(obj, out IPoolable[] components))
+            return;
+
+        for (int i = 0; i < components.Length; i++)
         {
-            poolables[i].OnSpawned();
+            if (components[i] != null)
+                components[i].OnSpawned();
         }
     }
 
     private void NotifyDespawned(GameObject obj)
     {
-        IPoolable[] poolables = obj.GetComponents<IPoolable>();
-        for (int i = 0; i < poolables.Length; i++)
+        if (obj == null || !poolableComponents.TryGetValue(obj, out IPoolable[] components))
+            return;
+
+        for (int i = 0; i < components.Length; i++)
         {
-            poolables[i].OnDespawned();
+            if (components[i] != null)
+                components[i].OnDespawned();
         }
+    }
+
+    private void RemoveInstanceCaches(GameObject instance)
+    {
+        if (instance == null)
+            return;
+
+        instanceToPrefab.Remove(instance);
+        poolableComponents.Remove(instance);
+        pooledInstances.Remove(instance);
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
     }
 }
