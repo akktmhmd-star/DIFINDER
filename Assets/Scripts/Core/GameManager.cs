@@ -11,6 +11,9 @@ public class GameManager : MonoBehaviour
     public int baseHealth = 20;
     public int targetFrameRate = 60;
 
+    private int configuredBaseHealth = 20;
+    private int configuredBaseHealthApplied = 20;
+
     [Header("Game State")]
     public bool IsGameOver { get; private set; }
     public bool IsVictory { get; private set; }
@@ -35,8 +38,32 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
+        if (ResearchManager.Instance != null)
+            ResearchManager.Instance.OnResearchUpdated += HandleResearchUpdated;
+
         OnGoldChanged?.Invoke(playerGold);
         OnEnergyChanged?.Invoke(playerEnergy);
+        OnBaseHealthChanged?.Invoke(baseHealth);
+    }
+
+    private void OnDestroy()
+    {
+        if (ResearchManager.Instance != null)
+            ResearchManager.Instance.OnResearchUpdated -= HandleResearchUpdated;
+
+        if (Instance == this)
+            Instance = null;
+    }
+
+    private void HandleResearchUpdated()
+    {
+        float armorMultiplier = ResearchManager.Instance != null
+            ? ResearchManager.Instance.GetMultiplier(ResearchType.BaseFortressArmor)
+            : 1f;
+        int updatedCapacity = ScaleResource(configuredBaseHealth, armorMultiplier, 1, int.MaxValue);
+        int bonusCapacity = Mathf.Max(0, updatedCapacity - configuredBaseHealthApplied);
+        configuredBaseHealthApplied = updatedCapacity;
+        baseHealth = (int)Math.Min(int.MaxValue, (long)baseHealth + bonusCapacity);
         OnBaseHealthChanged?.Invoke(baseHealth);
     }
 
@@ -50,7 +77,9 @@ public class GameManager : MonoBehaviour
             : 1f;
 
         playerGold = ScaleResource(startingGold, goldMultiplier, 0, int.MaxValue);
-        baseHealth = ScaleResource(startingBaseHealth, armorMultiplier, 1, int.MaxValue);
+        configuredBaseHealth = Mathf.Max(1, startingBaseHealth);
+        configuredBaseHealthApplied = ScaleResource(configuredBaseHealth, armorMultiplier, 1, int.MaxValue);
+        baseHealth = configuredBaseHealthApplied;
         IsGameOver = false;
         IsVictory = false;
 
