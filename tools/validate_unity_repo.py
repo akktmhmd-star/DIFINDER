@@ -152,6 +152,19 @@ regression_contracts = {
     "Assets/Scripts/Camera/IsometricCameraController.cs": [
         "public void ApplyIsometricRotation()",
     ],
+    "Assets/Scripts/UI/DIFINDERQuickControls.cs": [
+        "public static bool IsPointerOverControls(Vector2 screenPosition)",
+        "QuickControlsBounds.Contains(guiPosition)",
+    ],
+    "Assets/Scripts/Heroes/HeroSpawner.cs": [
+        "DIFINDERQuickControls.IsPointerOverControls(Input.mousePosition)",
+    ],
+    "Assets/Scripts/Building/BuildNode.cs": [
+        "DIFINDERQuickControls.IsPointerOverControls(Input.mousePosition)",
+    ],
+    "Assets/Scripts/Camera/IsometricCameraController.cs": [
+        "DIFINDERQuickControls.IsPointerOverControls(Input.mousePosition)",
+    ],
     "Assets/Scripts/Core/GameManager.cs": [
         "ResearchType.StartingGoldBoost",
         "ResearchType.BaseFortressArmor",
