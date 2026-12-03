@@ -202,6 +202,7 @@ if failed:
     sys.exit(1)
 
 print(f"PASS: {len(contracts)} core gameplay/UI API contract checks passed.")
+print("PASS: starter arena lighting, placement, build-scene registration, and UI input guards are present.")
 
 required_project_items = [
     "Assets",
