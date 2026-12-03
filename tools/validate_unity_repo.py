@@ -81,6 +81,36 @@ contracts = {
     ],
 }
 
+# Regression guards for wave integrity, pooling safety, and hot-path movement.
+regression_contracts = {
+    "Assets/Scripts/Core/WaveManager.cs": [
+        "ValidateWaveConfiguration(",
+        "TrySpawnEnemy(",
+        "spawnFailed || spawnedCount == 0",
+        "activeEnemies.Count > 0 || CurrentWave >= TotalWaves",
+        "routeWaypoints.Length < 2",
+    ],
+    "Assets/Scripts/Core/ObjectPool.cs": [
+        "Dictionary<GameObject, IPoolable[]> poolableComponents",
+        "HashSet<GameObject> pooledInstances",
+        "pooledInstances.Contains(instance)",
+        "obj.GetComponents<IPoolable>()",
+        "if (Instance == this)",
+    ],
+    "Assets/Scripts/Enemies/EnemyMovement.cs": [
+        "toTarget.sqrMagnitude",
+        "Mathf.Max(0f, moveSpeed)",
+        "routeWaypoints",
+        "enemyHealth.IsDead",
+    ],
+}
+
+for relative_path, required_symbols in regression_contracts.items():
+    source = read(relative_path)
+    missing = [symbol for symbol in required_symbols if symbol not in source]
+    if missing:
+        failed.append((relative_path, missing))
+
 failed = []
 for relative_path, required_symbols in contracts.items():
     source = read(relative_path)
