@@ -177,7 +177,7 @@ public class WaveManager : MonoBehaviour
 
         // A failed or empty wave must remain retryable; it must never award a false victory.
         if (spawnFailed || spawnedCount == 0 || IsTerminalState())
-            return;
+            yield break;
 
         CurrentWave++;
         OnWaveProgressChanged?.Invoke(CurrentWave, TotalWaves, activeEnemies.Count);
