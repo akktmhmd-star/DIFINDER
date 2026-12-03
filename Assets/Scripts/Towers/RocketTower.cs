@@ -12,7 +12,7 @@ public class RocketTower : MonoBehaviour
     public Transform turretPivot;
     public Transform launchPoint;
     public float rotationSpeed = 8f;
-    public ParticleSystem launchFlash;
+    public Component launchFlash;
 
     private Tower tower;
     private float fireTimer;
@@ -63,7 +63,7 @@ public class RocketTower : MonoBehaviour
 
         if (launchFlash != null)
         {
-            launchFlash.Play();
+            launchFlash.SendMessage("Play", SendMessageOptions.DontRequireReceiver);
         }
 
         Vector3 spawnPos = launchPoint != null
