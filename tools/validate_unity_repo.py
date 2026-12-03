@@ -204,4 +204,9 @@ else:
         print("ERROR: project is not pinned to Unity 6.3 LTS.")
         sys.exit(1)
     print("PASS: Unity 6.3 project scaffold, package manifest, and scene bootstrap are present.")
+    generated_scenes = list((ROOT / "Assets/Scenes").glob("*.unity"))
+    build_settings = read("ProjectSettings/EditorBuildSettings.asset")
+    if not generated_scenes or "m_Scenes: []" in build_settings:
+        print("PENDING: starter arena scene/prefabs have not yet been generated and registered by Unity Editor.")
+        print("PENDING: commit generated .unity, .prefab, and .meta assets before relying on Cloud Build.")
     print("NOTE: Unity Editor compilation, Play Mode, and platform builds still require Unity Editor or Build Automation.")
