@@ -149,7 +149,8 @@ public class WaveManager : MonoBehaviour
                 if (!TrySpawnEnemy(group.enemyPrefab))
                 {
                     spawnFailed = true;
-                    Debug.LogError($"Wave {CurrentWave + 1} stopped because enemy '{group.enemyPrefab.name}' could not be spawned.", this);
+                    string failedPrefabName = group.enemyPrefab != null ? group.enemyPrefab.name : "<missing prefab>";
+                    Debug.LogError($"Wave {CurrentWave + 1} stopped because enemy '{failedPrefabName}' could not be spawned.", this);
                     break;
                 }
 
