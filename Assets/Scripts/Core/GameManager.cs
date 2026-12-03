@@ -40,6 +40,33 @@ public class GameManager : MonoBehaviour
         OnBaseHealthChanged?.Invoke(baseHealth);
     }
 
+    public void ConfigureLevel(int startingGold, int startingBaseHealth)
+    {
+        float goldMultiplier = ResearchManager.Instance != null
+            ? ResearchManager.Instance.GetMultiplier(ResearchType.StartingGoldBoost)
+            : 1f;
+        float armorMultiplier = ResearchManager.Instance != null
+            ? ResearchManager.Instance.GetMultiplier(ResearchType.BaseFortressArmor)
+            : 1f;
+
+        playerGold = ScaleResource(startingGold, goldMultiplier, 0, int.MaxValue);
+        baseHealth = ScaleResource(startingBaseHealth, armorMultiplier, 1, int.MaxValue);
+        IsGameOver = false;
+        IsVictory = false;
+
+        OnGoldChanged?.Invoke(playerGold);
+        OnBaseHealthChanged?.Invoke(baseHealth);
+    }
+
+    private static int ScaleResource(int baseValue, float multiplier, int minimum, int maximum)
+    {
+        if (float.IsNaN(multiplier) || float.IsInfinity(multiplier))
+            multiplier = 1f;
+
+        double scaled = Math.Max(0, baseValue) * Math.Max(1d, multiplier);
+        return (int)Math.Max(minimum, Math.Min(maximum, Math.Round(scaled)));
+    }
+
     public bool SpendGold(int amount)
     {
         if (IsGameOver || IsVictory || amount < 0) return false;
@@ -54,7 +81,7 @@ public class GameManager : MonoBehaviour
     public void AddGold(int amount)
     {
         if (IsGameOver || IsVictory || amount <= 0) return;
-        playerGold = Mathf.Max(0, playerGold + amount);
+        playerGold = (int)Math.Min(int.MaxValue, (long)playerGold + amount);
         OnGoldChanged?.Invoke(playerGold);
     }
 
@@ -69,7 +96,7 @@ public class GameManager : MonoBehaviour
     public void AddEnergy(int amount)
     {
         if (IsGameOver || IsVictory || amount <= 0) return;
-        playerEnergy = Mathf.Max(0, playerEnergy + amount);
+        playerEnergy = (int)Math.Min(int.MaxValue, (long)playerEnergy + amount);
         OnEnergyChanged?.Invoke(playerEnergy);
     }
 
