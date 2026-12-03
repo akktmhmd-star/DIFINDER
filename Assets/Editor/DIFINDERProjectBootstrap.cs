@@ -27,7 +27,7 @@ public static class DIFINDERProjectBootstrap
         EnsureFolder(ResourceRoot + "/Enemies");
         EnsureFolder(ResourceRoot + "/Projectiles");
         EnsureFolder(ResourceRoot + "/Towers");
-        EnsureFolder(ResourceRoot + "/Heroes");
+        EnsureFolder(ResourceRoot + "/Heroes");\n        EnsureFolder(ResourceRoot + "/Materials");
 
         GameObject enemyPrefab = CreateEnemyPrefab();
         GameObject bulletPrefab = CreateBulletPrefab();
