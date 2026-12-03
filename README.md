@@ -3,7 +3,7 @@
 A Unity tower-defense project prepared as a reproducible Unity 6.3 LTS project and linked to the existing Unity Cloud project supplied by the owner.
 
 ## Project setup
-- Unity Editor: Unity 6.3 LTS (`6000.3.0f1`)
+- Unity Editor: Unity 6.3 LTS (`6000.3.29f1`)
 - Unity Cloud organization: `18968559698291`
 - Unity Cloud project: `e78873da-44ad-4099-8433-a054eaff40ab`
 - GitHub source: `akktmhmd-star/DIFINDER`
@@ -36,8 +36,9 @@ Not yet verified: Unity Editor compilation, Play Mode, Android/WebGL builds, and
 
 ## Workflow
 1. Work on `work/guardian3d-stabilization`.
-2. Open the repository in Unity 6.3 LTS and allow the bootstrap to generate the arena.
-3. Commit the generated `.unity` scene, prefabs, and `.meta` files to GitHub.
-4. Link the project to the existing Unity Cloud project and configure Build Automation.
-5. Validate the game in Play Mode and run cloud builds.
-6. Merge to `main` only after Unity compilation and gameplay checks pass.
+2. Open the repository in Unity 6.3 LTS and allow the bootstrap to generate the arena locally when using the Editor.
+3. Link the project to the existing Unity Cloud project and configure Build Automation.
+4. Set Advanced settings → Pre-export method to `DIFINDERCloudBuildHooks.PreExport`.
+5. Run a manual WebGL build and confirm the log says the starter arena was generated and registered.
+6. Validate the game in Play Mode and smoke-test the downloaded WebGL output.
+7. Merge to `main` only after Unity compilation and gameplay checks pass.
