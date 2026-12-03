@@ -61,10 +61,10 @@ contracts = {
     "Assets/Scripts/UI/WaveUI.cs": [
         "OnWaveProgressChanged", "StartNextWave(", "IsWaveActive",
     ],
-    "Assets/Scripts/Building/BuildNode.cs": [
+    "Assets/Scripts/Towers/BuildNode.cs": [
         "GetSelectedTowerPrefab(", "SpendGold(", "ClearNode(",
     ],
-    "Assets/Scripts/Building/BuildManager.cs": [
+    "Assets/Scripts/Towers/BuildManager.cs": [
         "SelectTowerPrefab(", "SelectedPlacedTower", "DeselectPlacedTower(",
     ],
     "Assets/Scripts/Progression/ResearchManager.cs": [
@@ -72,6 +72,16 @@ contracts = {
     ],
     "Assets/Scripts/Progression/SaveSystem.cs": [
         "CurrentData", "highestUnlockedLevel", "researchPoints", "SaveGame(",
+    ],
+    "Assets/Scripts/Systems/LevelManager.cs": [
+        "LoadLevelByIndex(", "LoadNextLevel(", "CompleteCurrentLevel(",
+        "CompleteLevel(", "ConfigureLevel(", "sceneLoaded",
+    ],
+    "Assets/Scripts/Systems/HeroSpawner.cs": [
+        "SpawnSelectedHero(", "commandoPrefab", "sniperPrefab", "selectedHeroId",
+    ],
+    "Assets/Scripts/Core/GameManager.cs": [
+        "StartingGoldBoost", "BaseFortressArmor", "ConfigureLevel(",
     ],
     "Assets/Scripts/Heroes/CommandoHero.cs": [
         "GetComponentInParent<EnemyHealth>()", "DamageEnemiesInRadius(", "FindNearestEnemy(",
@@ -115,6 +125,16 @@ regression_contracts = {
         "entry != null",
         "data.researchPoints = Mathf.Max(0, data.researchPoints)",
         "if (Instance == this)",
+    ],
+    "Assets/Scripts/Systems/LevelManager.cs": [
+        "sceneLoaded += HandleSceneLoaded",
+        "SaveSystem.Instance.CompleteLevel(",
+        "definition.sceneName != scene.name",
+    ],
+    "Assets/Scripts/Core/GameManager.cs": [
+        "ResearchType.StartingGoldBoost",
+        "ResearchType.BaseFortressArmor",
+        "ScaleResource(",
     ],
 }
 
