@@ -46,10 +46,7 @@ public static class DIFINDERProjectBootstrap
         CreateCamera();
         CreateQuickControls();
 
-        EditorBuildSettings.scenes = new[]
-        {
-            new EditorBuildSettingsScene(ScenePath, true)
-        };
+        RegisterBuildScene();
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         AssetDatabase.SaveAssets();
@@ -70,15 +67,30 @@ public static class DIFINDERProjectBootstrap
 
     private static void EnsureBuildSceneIsRegistered()
     {
-        EditorBuildSettingsScene[] current = EditorBuildSettings.scenes;
-        foreach (EditorBuildSettingsScene entry in current)
-            if (entry.path == ScenePath && entry.enabled)
-                return;
+        RegisterBuildScene();
+    }
 
-        EditorBuildSettings.scenes = new[]
+    private static void RegisterBuildScene()
+    {
+        EditorBuildSettingsScene[] current = EditorBuildSettings.scenes;
+        for (int i = 0; i < current.Length; i++)
+        {
+            if (current[i].path != ScenePath)
+                continue;
+
+            if (!current[i].enabled)
+            {
+                current[i] = new EditorBuildSettingsScene(ScenePath, true);
+                EditorBuildSettings.scenes = current;
+            }
+            return;
+        }
+
+        var updated = new List<EditorBuildSettingsScene>(current)
         {
             new EditorBuildSettingsScene(ScenePath, true)
         };
+        EditorBuildSettings.scenes = updated.ToArray();
     }
 
     private static void EnsureFolder(string path)
