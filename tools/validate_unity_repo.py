@@ -131,6 +131,8 @@ regression_contracts = {
         "Sanitize(CurrentData)",
         "entry != null",
         "data.researchPoints = Mathf.Max(0, data.researchPoints)",
+        "Enum.TryParse(entry.id, true",
+        "data.unlockedLevelIndex + 1L",
         "if (Instance == this)",
     ],
     "Assets/Scripts/Levels/LevelManager.cs": [
