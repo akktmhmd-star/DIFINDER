@@ -249,6 +249,7 @@ else:
     generated_scenes = list((ROOT / "Assets/Scenes").glob("*.unity"))
     build_settings = read("ProjectSettings/EditorBuildSettings.asset")
     if not generated_scenes or "m_Scenes: []" in build_settings:
-        print("PENDING: starter arena scene/prefabs have not yet been generated and registered by Unity Editor.")
-        print("PENDING: commit generated .unity, .prefab, and .meta assets before relying on Cloud Build.")
+        print("PENDING: no committed starter scene is present in Build Settings.")
+        print("REQUIRED: Unity Build Automation Advanced settings must call DIFINDERCloudBuildHooks.PreExport.")
+        print("The Pre-export hook generates the scene and prefabs, then validates that the scene is enabled before export.")
     print("NOTE: Unity Editor compilation, Play Mode, and platform builds still require Unity Editor or Build Automation.")
