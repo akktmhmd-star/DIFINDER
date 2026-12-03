@@ -61,10 +61,10 @@ contracts = {
     "Assets/Scripts/UI/WaveUI.cs": [
         "OnWaveProgressChanged", "StartNextWave(", "IsWaveActive",
     ],
-    "Assets/Scripts/Towers/BuildNode.cs": [
+    "Assets/Scripts/Building/BuildNode.cs": [
         "GetSelectedTowerPrefab(", "SpendGold(", "ClearNode(",
     ],
-    "Assets/Scripts/Towers/BuildManager.cs": [
+    "Assets/Scripts/Building/BuildManager.cs": [
         "SelectTowerPrefab(", "SelectedPlacedTower", "DeselectPlacedTower(",
     ],
     "Assets/Scripts/Progression/ResearchManager.cs": [
@@ -73,11 +73,11 @@ contracts = {
     "Assets/Scripts/Progression/SaveSystem.cs": [
         "CurrentData", "highestUnlockedLevel", "researchPoints", "SaveGame(",
     ],
-    "Assets/Scripts/Systems/LevelManager.cs": [
+    "Assets/Scripts/Levels/LevelManager.cs": [
         "LoadLevelByIndex(", "LoadNextLevel(", "CompleteCurrentLevel(",
         "CompleteLevel(", "ConfigureLevel(", "sceneLoaded",
     ],
-    "Assets/Scripts/Systems/HeroSpawner.cs": [
+    "Assets/Scripts/Heroes/HeroSpawner.cs": [
         "SpawnSelectedHero(", "commandoPrefab", "sniperPrefab", "selectedHeroId",
     ],
     "Assets/Scripts/Core/GameManager.cs": [
@@ -126,7 +126,7 @@ regression_contracts = {
         "data.researchPoints = Mathf.Max(0, data.researchPoints)",
         "if (Instance == this)",
     ],
-    "Assets/Scripts/Systems/LevelManager.cs": [
+    "Assets/Scripts/Levels/LevelManager.cs": [
         "sceneLoaded += HandleSceneLoaded",
         "SaveSystem.Instance.CompleteLevel(",
         "definition.sceneName != scene.name",
