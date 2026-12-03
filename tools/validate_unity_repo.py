@@ -82,6 +82,7 @@ contracts = {
 }
 
 # Regression guards for wave integrity, pooling safety, and hot-path movement.
+failed = []
 regression_contracts = {
     "Assets/Scripts/Core/WaveManager.cs": [
         "ValidateWaveConfiguration(",
