@@ -6,6 +6,7 @@ public class DIFINDERQuickControls : MonoBehaviour
     private WaveManager waveManager;
     private GameManager gameManager;
     private HeroSpawner heroSpawner;
+    private ResearchManager researchManager;
     private GameObject[] towerPrefabs;
     private string[] towerNames = { "Machine Gun", "Ice", "Rocket", "Laser" };
 
@@ -15,6 +16,7 @@ public class DIFINDERQuickControls : MonoBehaviour
         waveManager = FindFirstObjectByType<WaveManager>();
         gameManager = GameManager.Instance;
         heroSpawner = HeroSpawner.Instance;
+        researchManager = ResearchManager.Instance;
         towerPrefabs = new GameObject[]
         {
             Resources.Load<GameObject>("DIFINDER/Towers/MachineGunTower"),
@@ -26,7 +28,7 @@ public class DIFINDERQuickControls : MonoBehaviour
 
     private void OnGUI()
     {
-        GUI.Box(new Rect(12, 12, 270, 170), "DIFINDER - Guardian 3D");
+        GUI.Box(new Rect(12, 12, 270, 455), "DIFINDER - Guardian 3D");
         if (gameManager != null)
         {
             GUI.Label(new Rect(24, 42, 240, 22), "Gold: " + gameManager.playerGold);
@@ -74,6 +76,50 @@ public class DIFINDERQuickControls : MonoBehaviour
                 SaveSystem.Instance.CurrentData.selectedHeroId = "Sniper";
                 SaveSystem.Instance.SaveGame();
                 heroSpawner.SpawnSelectedHero();
+            }
+        }
+
+        if (researchManager != null && SaveSystem.Instance != null &&
+            SaveSystem.Instance.CurrentData != null)
+        {
+            int points = SaveSystem.Instance.CurrentData.researchPoints;
+            GUI.Label(new Rect(12, 312, 260, 22), "Research Points: " + points);
+
+            ResearchType[] researchTypes =
+            {
+                ResearchType.DamageBoost,
+                ResearchType.RangeBoost,
+                ResearchType.HeroSkillBoost,
+                ResearchType.StartingGoldBoost,
+                ResearchType.BaseFortressArmor
+            };
+            string[] researchLabels =
+            {
+                "Tower Damage",
+                "Tower Range",
+                "Hero Skills",
+                "Starting Gold",
+                "Fortress Armor"
+            };
+
+            for (int i = 0; i < researchTypes.Length; i++)
+            {
+                int row = i / 2;
+                int col = i % 2;
+                ResearchType type = researchTypes[i];
+                string label = researchLabels[i];
+                int level = researchManager.GetLevel(type);
+                int cost = researchManager.GetUpgradeCost(type);
+                bool canUpgrade = researchManager.CanUpgrade(type);
+
+                GUI.enabled = canUpgrade;
+                string buttonText = label + " " + level + "/5";
+                if (GUI.Button(new Rect(12 + col * 132, 338 + row * 28, 126, 24), buttonText))
+                    researchManager.TryUpgradeResearch(type);
+                GUI.enabled = true;
+
+                GUI.Label(new Rect(12 + col * 132, 362 + row * 28, 126, 18),
+                    canUpgrade ? "Cost: " + cost : (level >= 5 ? "MAX" : "Need points"));
             }
         }
 
