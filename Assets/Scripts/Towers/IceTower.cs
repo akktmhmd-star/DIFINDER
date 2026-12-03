@@ -11,7 +11,7 @@ public class IceTower : MonoBehaviour
 
     [Header("Optional Frost Pulse")]
     public float pulseInterval = 1.0f;
-    public ParticleSystem frostPulseVfx;
+    public Component frostPulseVfx;
 
     private Tower tower;
     private float pulseTimer;
@@ -77,7 +77,7 @@ public class IceTower : MonoBehaviour
 
         if (hitAnyEnemy && frostPulseVfx != null)
         {
-            frostPulseVfx.Play();
+            frostPulseVfx.SendMessage("Play", SendMessageOptions.DontRequireReceiver);
         }
     }
 
