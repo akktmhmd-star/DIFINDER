@@ -107,7 +107,7 @@ public class SaveSystem : MonoBehaviour
 
         // Migrate the previous zero-based unlock index and selected-hero field.
         if (data.unlockedLevelIndex > 0)
-            data.highestUnlockedLevel = Mathf.Max(data.highestUnlockedLevel, data.unlockedLevelIndex + 1);
+            data.highestUnlockedLevel = (int)Math.Min(int.MaxValue, Math.Max(data.highestUnlockedLevel, (long)data.unlockedLevelIndex + 1L));
 
         data.highestUnlockedLevel = Mathf.Max(1, data.highestUnlockedLevel);
         data.researchPoints = Mathf.Max(0, data.researchPoints);
@@ -138,11 +138,14 @@ public class SaveSystem : MonoBehaviour
 
             if (!string.IsNullOrWhiteSpace(entry.id))
             {
-                if (Enum.TryParse(entry.id, true, out ResearchType legacyType) &&
-                    Enum.IsDefined(typeof(ResearchType), legacyType))
+                if (!Enum.TryParse(entry.id, true, out ResearchType legacyType) ||
+                    !Enum.IsDefined(typeof(ResearchType), legacyType))
                 {
-                    entry.researchType = legacyType;
+                    data.researchLevels.RemoveAt(i);
+                    continue;
                 }
+
+                entry.researchType = legacyType;
                 entry.id = null;
             }
 
