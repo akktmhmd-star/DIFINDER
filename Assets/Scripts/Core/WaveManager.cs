@@ -46,8 +46,15 @@ public class WaveManager : MonoBehaviour
 
     public void StartNextWave()
     {
-        if (IsWaveActive || CurrentWave >= TotalWaves || IsTerminalState())
+        PruneInactiveEnemies();
+        if (IsWaveActive || activeEnemies.Count > 0 || CurrentWave >= TotalWaves || IsTerminalState())
             return;
+
+        if (!ValidateWaveConfiguration(waves[CurrentWave], out string validationError))
+        {
+            Debug.LogError($"Wave {CurrentWave + 1} cannot start: {validationError}", this);
+            return;
+        }
 
         if (waveRoutine != null)
             StopCoroutine(waveRoutine);
@@ -55,81 +62,160 @@ public class WaveManager : MonoBehaviour
         waveRoutine = StartCoroutine(RunWave(waves[CurrentWave]));
     }
 
+    private bool ValidateWaveConfiguration(WaveData wave, out string error)
+    {
+        if (routeWaypoints == null || routeWaypoints.Length < 2)
+        {
+            error = "The enemy route must contain at least two waypoints.";
+            return false;
+        }
+
+        for (int i = 0; i < routeWaypoints.Length; i++)
+        {
+            if (routeWaypoints[i] == null)
+            {
+                error = $"Route waypoint {i} is missing.";
+                return false;
+            }
+        }
+
+        if (wave == null || wave.groups == null || wave.groups.Count == 0)
+        {
+            error = "The wave has no spawn groups.";
+            return false;
+        }
+
+        bool hasSpawnableGroup = false;
+        for (int i = 0; i < wave.groups.Count; i++)
+        {
+            WaveGroup group = wave.groups[i];
+            if (group.count <= 0)
+                continue;
+
+            hasSpawnableGroup = true;
+            if (group.enemyPrefab == null)
+            {
+                error = $"Spawn group {i + 1} has a positive count but no enemy prefab.";
+                return false;
+            }
+
+            if (group.enemyPrefab.GetComponent<EnemyHealth>() == null ||
+                group.enemyPrefab.GetComponent<EnemyMovement>() == null)
+            {
+                error = $"Enemy prefab '{group.enemyPrefab.name}' must have EnemyHealth and EnemyMovement on its root.";
+                return false;
+            }
+
+            if (float.IsNaN(group.spawnInterval) || float.IsInfinity(group.spawnInterval) ||
+                float.IsNaN(group.delayBeforeGroup) || float.IsInfinity(group.delayBeforeGroup))
+            {
+                error = $"Spawn group {i + 1} contains a non-finite timing value.";
+                return false;
+            }
+        }
+
+        if (!hasSpawnableGroup)
+        {
+            error = "The wave contains no enemies to spawn.";
+            return false;
+        }
+
+        error = null;
+        return true;
+    }
+
     private IEnumerator RunWave(WaveData wave)
     {
         IsWaveActive = true;
-        yield return new WaitForSeconds(timeBetweenWaves);
+        bool spawnFailed = false;
+        int spawnedCount = 0;
 
-        if (wave != null && wave.groups != null)
+        if (timeBetweenWaves > 0f)
+            yield return new WaitForSeconds(timeBetweenWaves);
+
+        foreach (WaveGroup group in wave.groups)
         {
-            foreach (WaveGroup group in wave.groups)
+            if (IsTerminalState())
+                break;
+
+            if (group.delayBeforeGroup > 0f)
+                yield return new WaitForSeconds(group.delayBeforeGroup);
+
+            for (int i = 0; i < group.count; i++)
             {
-                if (IsTerminalState()) break;
-                if (group.delayBeforeGroup > 0f)
-                    yield return new WaitForSeconds(group.delayBeforeGroup);
+                if (IsTerminalState())
+                    break;
 
-                if (group.enemyPrefab == null || group.count <= 0)
-                    continue;
-
-                for (int i = 0; i < group.count; i++)
+                if (!TrySpawnEnemy(group.enemyPrefab))
                 {
-                    if (IsTerminalState()) break;
-                    SpawnEnemy(group.enemyPrefab);
-                    OnWaveProgressChanged?.Invoke(CurrentWave + 1, TotalWaves, activeEnemies.Count);
-                    if (i < group.count - 1)
-                        yield return new WaitForSeconds(Mathf.Max(0.05f, group.spawnInterval));
+                    spawnFailed = true;
+                    Debug.LogError($"Wave {CurrentWave + 1} stopped because enemy '{group.enemyPrefab.name}' could not be spawned.", this);
+                    break;
                 }
+
+                spawnedCount++;
+                OnWaveProgressChanged?.Invoke(CurrentWave + 1, TotalWaves, activeEnemies.Count);
+
+                if (i < group.count - 1 && group.spawnInterval > 0f)
+                    yield return new WaitForSeconds(Mathf.Max(0.05f, group.spawnInterval));
             }
+
+            if (spawnFailed)
+                break;
         }
 
         while (activeEnemies.Count > 0 && !IsTerminalState())
         {
-            activeEnemies.RemoveWhere(enemy => enemy == null || !enemy.gameObject.activeInHierarchy);
+            PruneInactiveEnemies();
             OnWaveProgressChanged?.Invoke(CurrentWave + 1, TotalWaves, activeEnemies.Count);
             yield return null;
         }
 
         IsWaveActive = false;
-        if (!IsTerminalState())
-        {
-            CurrentWave++;
-            OnWaveProgressChanged?.Invoke(CurrentWave, TotalWaves, activeEnemies.Count);
-
-            if (CurrentWave >= TotalWaves)
-                GameManager.Instance?.TriggerVictory();
-        }
-
         waveRoutine = null;
+
+        // A failed or empty wave must remain retryable; it must never award a false victory.
+        if (spawnFailed || spawnedCount == 0 || IsTerminalState())
+            return;
+
+        CurrentWave++;
+        OnWaveProgressChanged?.Invoke(CurrentWave, TotalWaves, activeEnemies.Count);
+
+        if (CurrentWave >= TotalWaves)
+            GameManager.Instance?.TriggerVictory();
     }
 
-    private void SpawnEnemy(GameObject prefab)
+    private bool TrySpawnEnemy(GameObject prefab)
     {
-        Vector3 spawnPosition = routeWaypoints != null && routeWaypoints.Length > 0 && routeWaypoints[0] != null
-            ? routeWaypoints[0].position
-            : transform.position;
+        if (prefab == null || routeWaypoints == null || routeWaypoints.Length < 2 ||
+            routeWaypoints[0] == null || routeWaypoints[1] == null)
+            return false;
 
+        Vector3 spawnPosition = routeWaypoints[0].position;
         GameObject enemyObject = ObjectPool.Instance != null
             ? ObjectPool.Instance.Spawn(prefab, spawnPosition, Quaternion.identity)
             : Instantiate(prefab, spawnPosition, Quaternion.identity);
 
-        if (enemyObject == null) return;
+        if (enemyObject == null)
+            return false;
 
         EnemyHealth health = enemyObject.GetComponent<EnemyHealth>();
         EnemyMovement movement = enemyObject.GetComponent<EnemyMovement>();
         if (health == null || movement == null)
         {
-            Debug.LogError($"Enemy prefab '{prefab.name}' must include both EnemyHealth and EnemyMovement. The invalid instance was removed.");
+            Debug.LogError($"Enemy prefab '{prefab.name}' must include both EnemyHealth and EnemyMovement on its root. The invalid instance was removed.", enemyObject);
             if (ObjectPool.Instance != null)
                 ObjectPool.Instance.Despawn(enemyObject);
             else
                 Destroy(enemyObject);
-            return;
+            return false;
         }
 
         health.OnEnemyDied -= HandleEnemyDied;
         health.OnEnemyDied += HandleEnemyDied;
         activeEnemies.Add(health);
         movement.SetWaypoints(routeWaypoints);
+        return true;
     }
 
     private void HandleEnemyDied(EnemyHealth enemy)
@@ -139,6 +225,11 @@ public class WaveManager : MonoBehaviour
 
         activeEnemies.Remove(enemy);
         OnWaveProgressChanged?.Invoke(CurrentWave + 1, TotalWaves, activeEnemies.Count);
+    }
+
+    private void PruneInactiveEnemies()
+    {
+        activeEnemies.RemoveWhere(enemy => enemy == null || !enemy.gameObject.activeInHierarchy);
     }
 
     private bool IsTerminalState()
@@ -152,6 +243,17 @@ public class WaveManager : MonoBehaviour
         if (waveRoutine != null)
             StopCoroutine(waveRoutine);
 
+        waveRoutine = null;
         IsWaveActive = false;
+    }
+
+    private void OnDestroy()
+    {
+        foreach (EnemyHealth enemy in activeEnemies)
+        {
+            if (enemy != null)
+                enemy.OnEnemyDied -= HandleEnemyDied;
+        }
+        activeEnemies.Clear();
     }
 }
