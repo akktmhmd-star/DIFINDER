@@ -22,17 +22,18 @@ Unity Cloud is not a browser-hosted full Unity Editor. Use the Unity Editor to a
 1. Open the Unity Dashboard project and launch DevOps / Build Automation.
 2. Connect the GitHub provider and authorize `akktmhmd-star/DIFINDER`.
 3. Select `work/guardian3d-stabilization` for validation.
-4. Select Unity Editor `6000.3.0f1` (Unity 6.3 LTS).
-5. Wait until the generated scene and prefab assets have been committed to GitHub before configuring the first build.
-6. Start with one manual Windows or WebGL build. Keep automatic builds disabled until the first build succeeds to conserve free build minutes.
+4. Select Unity Editor `6000.3.29f1` (Unity 6.3 LTS).
+5. Open the build target's **Advanced settings** and set **Pre-export method** to exactly `DIFINDERCloudBuildHooks.PreExport`. This method creates the starter arena and prefabs in the cloud editor, registers `Assets/Scenes/DIFINDER_Arena.unity` in Build Settings, and stops the build with a clear error if registration fails.
+6. Leave the Advanced settings **Scenes override** empty unless you intentionally configure a scene list; the pre-export hook registers the project's starter scene. If you use a dashboard scene override, include `DIFINDER_Arena.unity` (relative to Assets).
+7. Start one manual WebGL build after saving the target. Keep automatic builds disabled until the first build succeeds to conserve free build minutes.
 
 ## Free-tier safeguards
 Monitor storage, build minutes, and artifact egress in the dashboard. Do not add a payment method or upgrade unless the account owner explicitly chooses to.
 
 ## First validation checklist
 - [ ] Package Manager resolves without errors.
-- [ ] `Assets/Scenes/DIFINDER_Arena.unity` is committed to GitHub.
-- [ ] Generated prefabs and `.meta` files are committed.
+- [ ] The build target Advanced settings have Pre-export method set to `DIFINDERCloudBuildHooks.PreExport`.
+- [ ] The Pre-export log confirms `DIFINDER_Arena.unity` was generated and registered in Build Settings.
 - [ ] Unity Editor Console has no compile errors.
 - [ ] Play Mode: select and place each tower type.
 - [ ] Play Mode: waves, movement, attacks, base damage, rewards, victory, and game-over work.
