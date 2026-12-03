@@ -146,6 +146,8 @@ regression_contracts = {
         'FindProperty("directionalLight").objectReferenceValue = directionalLight',
         "buildNode.buildOffset = new Vector3(0f, 0.525f, 0f)",
         "controller.ApplyIsometricRotation()",
+        "private static void RegisterBuildScene()",
+        "new List<EditorBuildSettingsScene>(current)",
     ],
     "Assets/Scripts/Camera/IsometricCameraController.cs": [
         "public void ApplyIsometricRotation()",
