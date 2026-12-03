@@ -19,7 +19,7 @@ public class MachineGunTower : MonoBehaviour
     [Header("Projectile & VFX (Optional)")]
     public GameObject bulletPrefab;
     public float bulletSpeed = 28f;
-    public ParticleSystem muzzleFlash;
+    public Component muzzleFlash;
 
     private Tower tower;
     private float fireTimer;
@@ -125,7 +125,7 @@ public class MachineGunTower : MonoBehaviour
     {
         if (muzzleFlash != null)
         {
-            muzzleFlash.Play();
+            muzzleFlash.SendMessage("Play", SendMessageOptions.DontRequireReceiver);
         }
 
         int dmg = tower.EffectiveDamage;
