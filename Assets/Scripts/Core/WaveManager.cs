@@ -47,7 +47,6 @@ public class WaveManager : MonoBehaviour
         BuildMissionWaveSet();
         OnWaveProgressChanged?.Invoke(CurrentWave, TotalWaves, activeEnemies.Count);
         CampaignDirector.Instance?.ReportWaveProgress(CurrentWave, TotalWaves, activeEnemies.Count);
-        CampaignDirector.Instance?.ReportWaveProgress(CurrentWave, TotalWaves, activeEnemies.Count);
         if (startFirstWaveAutomatically)
             StartNextWave();
     }
@@ -216,8 +215,6 @@ public class WaveManager : MonoBehaviour
                 spawnedCount++;
                 OnWaveProgressChanged?.Invoke(CurrentWave + 1, TotalWaves, activeEnemies.Count);
         CampaignDirector.Instance?.ReportWaveProgress(CurrentWave, TotalWaves, activeEnemies.Count);
-            CampaignDirector.Instance?.ReportWaveProgress(CurrentWave, TotalWaves, activeEnemies.Count);
-                CampaignDirector.Instance?.ReportWaveProgress(CurrentWave, TotalWaves, activeEnemies.Count);
 
                 if (i < group.count - 1 && group.spawnInterval > 0f)
                     yield return new WaitForSeconds(Mathf.Max(0.05f, group.spawnInterval));
@@ -231,6 +228,7 @@ public class WaveManager : MonoBehaviour
         {
             PruneInactiveEnemies();
             OnWaveProgressChanged?.Invoke(CurrentWave + 1, TotalWaves, activeEnemies.Count);
+        CampaignDirector.Instance?.ReportWaveProgress(CurrentWave, TotalWaves, activeEnemies.Count);
             yield return null;
         }
 
@@ -243,6 +241,7 @@ public class WaveManager : MonoBehaviour
 
         CurrentWave++;
         OnWaveProgressChanged?.Invoke(CurrentWave, TotalWaves, activeEnemies.Count);
+        CampaignDirector.Instance?.ReportWaveProgress(CurrentWave, TotalWaves, activeEnemies.Count);
 
         if (CurrentWave >= TotalWaves)
             GameManager.Instance?.TriggerVictory();
@@ -291,6 +290,7 @@ public class WaveManager : MonoBehaviour
 
         activeEnemies.Remove(enemy);
         OnWaveProgressChanged?.Invoke(CurrentWave + 1, TotalWaves, activeEnemies.Count);
+        CampaignDirector.Instance?.ReportWaveProgress(CurrentWave, TotalWaves, activeEnemies.Count);
     }
 
     private void PruneInactiveEnemies()
