@@ -3,7 +3,7 @@
 Source repository: https://github.com/Touhid-HZ/shooter-asset-library
 Pinned source commit: 1009454e3be1490de7e25a14191a3f3248b06a6d
 Manifest entries: 3309
-Imported on: 2026-12-04 10:45:01 +00:00
+Imported on: 2026-12-04 10:50:43 +00:00
 
 Only assets whose upstream manifest explicitly declares CC0 were accepted.
 
@@ -96,12 +96,20 @@ Only assets whose upstream manifest explicitly declares CC0 were accepted.
 | q-easy-enemies-rat | enemies | Quaternius animated-easy-enemies | CC0 | 6e04595957ba8d464aae07cd309fc0d06a65879b50fd75b4d5f80a634fa7ff05 |
 | q-easy-enemies-snake | enemies | Quaternius animated-easy-enemies | CC0 | ecddaecb6fd4bdd7dabd5cbdd2ddf287b8023d83f270b103fe88c0dd04dc853f |
 | q-easy-enemies-snake-angry | enemies | Quaternius animated-easy-enemies | CC0 | d4d3110f5fc873d2f1be93caf352f4031c928d5818f13f9e01264a0e9aafe070 |
+| Gobkit-minion-a01 | enemies | Gobkit Minion Pack | CC0 1.0 (repository LICENSE) | ac3beef42a63a73a763b0a6ea1b21f0257fd3b1aee222581305e8571ec99e4d8 |
+| Gobkit-minion-a02 | enemies | Gobkit Minion Pack | CC0 1.0 (repository LICENSE) | 98cab2b36c0a64ea7f2d9a485d2226c17fa1eb29c1a46ad754b51df075eba5bb |
+| Gobkit-minion-b01 | enemies | Gobkit Minion Pack | CC0 1.0 (repository LICENSE) | 08eae482ad0b25bfe240e947568bc159a784f154f83ce19da9f069bd444ae476 |
+| Gobkit-minion-b02 | enemies | Gobkit Minion Pack | CC0 1.0 (repository LICENSE) | 91b2ec46958774408348199e871c494f604fa15a9925a8493883752f079964ce |
+| Gobkit-minion-c01 | enemies | Gobkit Minion Pack | CC0 1.0 (repository LICENSE) | f0c29b4bbb1f76f2822c5028d65eb420141043fcb7a9a905975938afceb9b516 |
+| Gobkit-minion-c02 | enemies | Gobkit Minion Pack | CC0 1.0 (repository LICENSE) | 4a426b16dd6b94763f9dc2bf306a85ab60be52b4b9398ec5fab49c9fe10c6b74 |
+| Gobkit-minion-d01 | enemies | Gobkit Minion Pack | CC0 1.0 (repository LICENSE) | c6c02ac868fb970da6c743ab569fb9479d6f858f6f2a1c4fde786b4fefce743e |
+| Gobkit-minion-d02 | enemies | Gobkit Minion Pack | CC0 1.0 (repository LICENSE) | e48334ab5a4e684c3944ef1ddea5c4a309bd8b9e10f5588be3e2207c7b1b7360 |
 
 ## Inventory summary
 
-- Verified GLB files: 87
+- Verified GLB files: 95
 - Characters: 12
-- Enemies: 9
+- Enemies: 17
 - Weapons: 10
 - Buildings: 20
 - Nature: 18
