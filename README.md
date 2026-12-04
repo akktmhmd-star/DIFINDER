@@ -29,6 +29,11 @@ See [UNITY_CLOUD_SETUP.md](UNITY_CLOUD_SETUP.md) for linking the existing Unity 
 
 Unity Cloud is not a browser-hosted full Unity Editor. Use Unity Editor for scene authoring and gameplay testing; use Unity Cloud / DevOps for project services and cloud builds.
 
+## Production art asset pipeline
+The approved source-art library and import workflow are documented in [THIRD_PARTY_ASSETS.md](THIRD_PARTY_ASSETS.md). On Windows, run `powershell -ExecutionPolicy Bypass -File tools/import-difinder-art.ps1` from the repository root to download and SHA-256-verify the CC0 Kenney environment/tower/character packs and the CC0 KinemIQ humanoid FBX animation release. Unity imports the FBX assets natively.
+
+After import, run **Tools > DIFINDER > Art Pipeline > Inspect Imported Art**. Source assets are deliberately not auto-wired into gameplay prefabs: inspect model scale, pivots, materials, colliders and rig compatibility first. Preserve fallback prefabs until each replacement passes Play Mode. Imported binaries must be committed and pushed before Unity Cloud can build them.
+
 ## Validation status
 GitHub Actions runs a source audit for duplicate C# declarations and gameplay API contracts. It does not compile or run Unity.
 
