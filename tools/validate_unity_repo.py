@@ -35,6 +35,29 @@ def read(relative_path):
         sys.exit(1)
     return path.read_text(encoding="utf-8-sig", errors="replace")
 
+
+asset_pipeline_contracts = {
+    "tools/import-difinder-art.ps1": [
+        "Get-FileHash", "SHA256", "kenney.nl/media/pages/assets/tower-defense-kit",
+        "kenney.nl/media/pages/assets/castle-kit", "kenney.nl/media/pages/assets/nature-kit",
+        "KinemIQ_Free_Animations_CC0_FBX.zip", "Expand-Archive",
+    ],
+    "Assets/Editor/DIFINDERArtAssetAudit.cs": [
+        "Inspect Imported Art", "AnimationClip", "ModelImporterAnimationType.Human",
+        "Mesh", "Texture2D",
+    ],
+    "THIRD_PARTY_ASSETS.md": [
+        "CC0 1.0", "SHA-256", "Integration rules", "Local imports are not present",
+    ],
+}
+for relative_path, required_symbols in asset_pipeline_contracts.items():
+    source = read(relative_path)
+    missing = [symbol for symbol in required_symbols if symbol not in source]
+    if missing:
+        print(f"ERROR: art asset pipeline contract failed in {relative_path}: {', '.join(missing)}")
+        sys.exit(1)
+print("PASS: CC0 art acquisition, SHA-256 verification, and Unity imported-art audit contracts are present.")
+
 contracts = {
     "Assets/Scripts/Core/GameManager.cs": [
         "AddGold(", "AddEnergy(", "SpendEnergy(", "DamageBase(", "TriggerVictory(",
