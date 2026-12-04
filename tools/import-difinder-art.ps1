@@ -60,10 +60,23 @@ function Expand-VerifiedArchive {
 
     if (-not $extracted) {
         try {
-            Expand-Archive -LiteralPath $Archive -DestinationPath $Destination -Force -ErrorAction Stop
+            # Expand-Archive has failed on some Windows runner ZIP variants.
+            # Python's stdlib zipfile supports ZIP64, Deflate64-compatible
+            # handling through the runtime's bundled zlib and reports bad ZIPs.
+            $python = Get-Command python -ErrorAction Stop
+            & $python.Source -c "import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); bad=z.testzip(); raise SystemExit('Corrupt ZIP member: '+str(bad) if bad else 0) ; z.extractall(sys.argv[2])" $Archive $Destination
+            if ($LASTEXITCODE -ne 0) {
+                throw "Python zipfile validation/extraction returned exit code $LASTEXITCODE."
+            }
             $extracted = $true
         } catch {
-            throw "Extraction failed for $PackName after tar.exe/Expand-Archive fallback. Archive: $Archive. Details: $($_.Exception.Message)"
+            $pythonError = $_.Exception.Message
+            try {
+                Expand-Archive -LiteralPath $Archive -DestinationPath $Destination -Force -ErrorAction Stop
+                $extracted = $true
+            } catch {
+                throw "Extraction failed for $PackName using tar.exe, Python zipfile, and Expand-Archive. Archive: $Archive. Python: $pythonError. PowerShell: $($_.Exception.Message)"
+            }
         }
     }
 
