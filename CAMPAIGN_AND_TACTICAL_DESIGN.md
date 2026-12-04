@@ -1,3 +1,7 @@
+## Expanded campaign bible
+
+The long-form story, 18 main missions, full scenario dialogue, optional operations, branching endings, and implementation roadmap are now specified in [`CAMPAIGN_BIBLE_AND_FULL_STORY.md`](CAMPAIGN_BIBLE_AND_FULL_STORY.md). This file remains the concise original tactical overview; the expanded bible is the canonical narrative expansion.
+
 # DIFINDER — Campaign Narrative & Tactical Design
 
 Status: campaign design specification for the next gameplay implementation pass. The mission beats and tactical systems below are design targets, not claims that the current Unity scene already implements them.
