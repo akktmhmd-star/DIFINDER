@@ -610,5 +610,6 @@ public static class DIFINDERProjectBootstrap
     {
         GameObject controls = new GameObject("DIFINDER_QuickControls");
         controls.AddComponent<DIFINDERQuickControls>();
+        controls.AddComponent<CampaignProgressUI>();
     }
 }
