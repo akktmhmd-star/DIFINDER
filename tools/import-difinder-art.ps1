@@ -16,7 +16,7 @@ New-Item -ItemType Directory -Force -Path $tempRoot | Out-Null
 New-Item -ItemType Directory -Force -Path $targetRoot | Out-Null
 
 $packs = @(
-    @{ Name="Tower Defense Kit"; Folder="Kenney/TowerDefenseKit"; Url="https://kenney.nl/media/pages/assets/tower-defense-kit/a402493eaa-1726471567/kenney_tower-defense-kit.zip"; Sha256="d4c887680b709218315e4e1c17ae18c160635dcdfc4199763eeba97c02c77f00"; Source="https://kenney.nl/assets/tower-defense-kit" },
+    @{ Name="Tower Defense Kit"; Folder="Kenney/TowerDefenseKit"; Url="https://kenney.nl/media/pages/assets/tower-defense-kit/a402493eaa-1726471567/kenney_tower-defense-kit.zip"; Sha256="70ba6c4bee1417d7ceb77ad0d1a2e562d07d352e2e4e6a60ebef7715c968caaf"; Source="https://kenney.nl/assets/tower-defense-kit" },
     @{ Name="Castle Kit"; Folder="Kenney/CastleKit"; Url="https://kenney.nl/media/pages/assets/castle-kit/a395102d20-1711543616/kenney_castle-kit.zip"; Sha256="921f3f73927bb23106cae34bc21d5ab4b033a9fc120475e96f714a406e3169df"; Source="https://kenney.nl/assets/castle-kit" },
     @{ Name="Nature Kit"; Folder="Kenney/NatureKit"; Url="https://kenney.nl/media/pages/assets/nature-kit/37ac38a37b-1677698939/kenney_nature-kit.zip"; Sha256="fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d"; Source="https://kenney.nl/assets/nature-kit" },
     @{ Name="Medieval RTS"; Folder="Kenney/MedievalRTS"; Url="https://kenney.nl/media/pages/assets/medieval-rts/0863f2c62a-1677693589/kenney_medieval-rts.zip"; Sha256="f8217b5e8688dbb248736284678b8d4f31cfe43b399df4a7d0cf5f7c534764e8"; Source="https://kenney.nl/assets/medieval-rts" },
