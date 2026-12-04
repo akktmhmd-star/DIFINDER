@@ -25,7 +25,7 @@ class CampaignContractTests(unittest.TestCase):
 
     def test_wave_profiles_cover_all_18_missions(self):
         role_block = self.waves.split("string[][] roles =", 1)[1].split("int[] counts =", 1)[0]
-        self.assertEqual(len(re.findall(r"new\[\]\s*\\{", role_block)), 18)
+        self.assertEqual(len(re.findall(r"new\[\]\s*\{", role_block)), 18)
         self.assertIn("Mathf.Clamp(LevelManager.Instance.currentLevelIndex, 1, 18)", self.waves)
 
     def test_bootstrap_has_18_level_entries(self):
