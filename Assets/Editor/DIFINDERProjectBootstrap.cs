@@ -535,6 +535,7 @@ public static class DIFINDERProjectBootstrap
         systems.AddComponent<BuildManager>();
         systems.AddComponent<SaveSystem>();
         systems.AddComponent<ResearchManager>();
+        systems.AddComponent<CampaignDirector>();
 
         LevelManager levelManager = systems.AddComponent<LevelManager>();
         SerializedObject levelSerialized = new SerializedObject(levelManager);
