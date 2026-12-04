@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class DIFINDERQuickControls : MonoBehaviour
 {
-    private static readonly Rect QuickControlsBounds = new Rect(12f, 12f, 270f, 455f);
+    private static readonly Rect QuickControlsBounds = new Rect(12f, 12f, 290f, 550f);
 
     public static bool IsPointerOverControls(Vector2 screenPosition)
     {
