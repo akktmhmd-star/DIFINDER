@@ -12,6 +12,11 @@ public class WaveManager : MonoBehaviour
         [Min(0)] public int count;
         [Min(0.05f)] public float spawnInterval;
         [Min(0f)] public float delayBeforeGroup;
+        [Min(0.1f)] public float healthMultiplier;
+        [Min(0.1f)] public float speedMultiplier;
+        [Min(0.1f)] public float baseDamageMultiplier;
+        [Min(0f)] public float rewardMultiplier;
+        public string tacticalRole;
     }
 
     [Serializable]
@@ -39,6 +44,7 @@ public class WaveManager : MonoBehaviour
 
     private void Start()
     {
+        BuildMissionWaveSet();
         OnWaveProgressChanged?.Invoke(CurrentWave, TotalWaves, activeEnemies.Count);
         if (startFirstWaveAutomatically)
             StartNextWave();
@@ -60,6 +66,57 @@ public class WaveManager : MonoBehaviour
             StopCoroutine(waveRoutine);
 
         waveRoutine = StartCoroutine(RunWave(waves[CurrentWave]));
+    }
+
+
+    private void BuildMissionWaveSet()
+    {
+        int mission = LevelManager.Instance != null ? Mathf.Clamp(LevelManager.Instance.currentLevelIndex, 1, 5) : 1;
+        GameObject baseEnemy = null;
+        if (waves != null && waves.Count > 0 && waves[0] != null && waves[0].groups != null && waves[0].groups.Count > 0)
+            baseEnemy = waves[0].groups[0].enemyPrefab;
+        if (baseEnemy == null)
+        {
+            Debug.LogError("Campaign waves were not configured: the base enemy prefab is missing.", this);
+            return;
+        }
+
+        // Each campaign chapter has five authored tactical waves. Roles are expressed
+        // through distinct combat stat profiles until dedicated enemy prefabs are bound.
+        string[][] roles =
+        {
+            new[] { "Scout", "Raider", "Bulwark", "Saboteur", "Siege" },
+            new[] { "Raider", "Flanker", "Bulwark", "Saboteur", "Convoy Breaker" },
+            new[] { "Scout", "Warden", "Flanker", "Siege", "Frost Warden" },
+            new[] { "Rift Stalker", "Bulwark", "Saboteur", "Rift Warden", "Rift Titan" },
+            new[] { "Crown Guard", "Siege", "Saboteur", "Hollow Elite", "Hollow Crown" }
+        };
+        int[] counts = { 5 + mission, 7 + mission, 8 + mission, 10 + mission, 1 };
+        float[] health = { 0.8f, 1f, 1.25f, 1.5f, 3.5f };
+        float[] speed = { 1.15f, 1f, 0.82f, 1.1f, 0.72f };
+        float[] damage = { 0.8f, 1f, 1.25f, 1.5f, 3f };
+        float[] reward = { 0.8f, 1f, 1.25f, 1.5f, 5f };
+        waves = new List<WaveData>();
+        for (int i = 0; i < 5; i++)
+        {
+            float chapterScale = 1f + ((mission - 1) * 0.18f);
+            WaveData data = new WaveData { waveTitle = "Chapter " + mission + " / " + roles[mission - 1][i] };
+            data.groups.Add(new WaveGroup
+            {
+                enemyPrefab = baseEnemy,
+                count = i == 4 ? 1 : counts[i],
+                spawnInterval = i == 4 ? 0.05f : Mathf.Max(0.45f, 1.15f - (mission * 0.08f)),
+                delayBeforeGroup = i == 4 ? 1.5f : (i == 0 ? 0f : 0.6f),
+                healthMultiplier = health[i] * chapterScale,
+                speedMultiplier = speed[i],
+                baseDamageMultiplier = damage[i] * chapterScale,
+                rewardMultiplier = reward[i],
+                tacticalRole = roles[mission - 1][i]
+            });
+            waves.Add(data);
+        }
+        CurrentWave = 0;
+        Debug.Log("DIFINDER campaign configured: mission " + mission + ", five tactical waves.", this);
     }
 
     private bool ValidateWaveConfiguration(WaveData wave, out string error)
@@ -212,6 +269,12 @@ public class WaveManager : MonoBehaviour
             return false;
         }
 
+        WaveGroup activeGroup = waves[CurrentWave].groups.Find(g => g.enemyPrefab == prefab);
+        float healthScale = Mathf.Max(0.1f, activeGroup.healthMultiplier);
+        health.ResetHealth(Mathf.Max(1, Mathf.RoundToInt(health.maxHealth * healthScale)),
+            Mathf.Max(0, Mathf.RoundToInt(health.goldReward * Mathf.Max(0f, activeGroup.rewardMultiplier))));
+        movement.moveSpeed = Mathf.Max(0.1f, movement.moveSpeed * Mathf.Max(0.1f, activeGroup.speedMultiplier));
+        health.baseDamageOnReach = Mathf.Max(1, Mathf.RoundToInt(health.baseDamageOnReach * Mathf.Max(0.1f, activeGroup.baseDamageMultiplier)));
         health.OnEnemyDied -= HandleEnemyDied;
         health.OnEnemyDied += HandleEnemyDied;
         activeEnemies.Add(health);
