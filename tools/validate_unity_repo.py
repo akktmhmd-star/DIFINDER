@@ -164,6 +164,11 @@ regression_contracts = {
         "controller.ApplyIsometricRotation()",
         "private static void RegisterBuildScene()",
         "public static void PrepareForCloudBuild()",
+        "private static void EnsureStarterSceneContent()",
+        "private static void EnsureStarterAssets()",
+        "scene.GetRootGameObjects()",
+        'roots[i].name == \"DIFINDER_Systems\"',
+        "one or more required starter prefabs could not be created",
         "new List<EditorBuildSettingsScene>(current)",
     ],
     "Assets/Scripts/Camera/IsometricCameraController.cs": [
@@ -241,6 +246,8 @@ required_project_items = [
     "Packages/manifest.json",
     "ProjectSettings/ProjectVersion.txt",
     "Assets/Scenes",
+    "Assets/Scenes/DIFINDER_Arena.unity",
+    "Assets/Scenes/DIFINDER_Arena.unity.meta",
     "Assets/Editor/DIFINDERProjectBootstrap.cs",
     "Assets/Editor/DIFINDERCloudBuildHooks.cs",
     "UNITY_CLOUD_SETUP.md",
@@ -270,11 +277,33 @@ else:
             print(f"ERROR: {document_path} does not match the pinned Unity editor version.")
             sys.exit(1)
     print("PASS: Unity 6000.3.29f1 project scaffold, package manifest, and scene bootstrap are aligned.")
-    print("PASS: explicit Cloud Build Pre-export hook is present; configure DIFINDERCloudBuildHooks.PreExport in the build target.")
-    generated_scenes = list((ROOT / "Assets/Scenes").glob("*.unity"))
+    if "com.unity.modules.particlesystem" not in manifest.get("dependencies", {}):
+        print("ERROR: Unity Particle System built-in module dependency is missing.")
+        sys.exit(1)
+
+    hook_source = read("Assets/Editor/DIFINDERCloudBuildHooks.cs")
+    if "DIFINDERCloudBuildHooks.PreExport" not in setup_doc or "Pre-export method" not in setup_doc:
+        print("ERROR: Unity Cloud Build Pre-export hook is not documented.")
+        sys.exit(1)
+
+    scene_path = ROOT / "Assets/Scenes/DIFINDER_Arena.unity"
+    scene_meta_path = ROOT / "Assets/Scenes/DIFINDER_Arena.unity.meta"
+    scene_meta = read("Assets/Scenes/DIFINDER_Arena.unity.meta")
+    guid_match = re.search(r"(?m)^guid:\\s*([0-9a-f]{32})\\s*$", scene_meta)
     build_settings = read("ProjectSettings/EditorBuildSettings.asset")
-    if not generated_scenes or "m_Scenes: []" in build_settings:
-        print("PENDING: no committed starter scene is present in Build Settings.")
-        print("REQUIRED: Unity Build Automation Advanced settings must call DIFINDERCloudBuildHooks.PreExport.")
-        print("The Pre-export hook generates the scene and prefabs, then validates that the scene is enabled before export.")
-    print("NOTE: Unity Editor compilation, Play Mode, and platform builds still require Unity Editor or Build Automation.")
+    if not scene_path.is_file() or guid_match is None:
+        print("ERROR: committed DIFINDER_Arena scene or its stable .meta GUID is missing.")
+        sys.exit(1)
+
+    scene_guid = guid_match.group(1)
+    scene_entry = re.search(
+        r"(?m)^\\s*- enabled: 1\\s+path: Assets/Scenes/DIFINDER_Arena\\.unity\\s+guid: " + scene_guid + r"\\s*$",
+        build_settings,
+    )
+    if scene_entry is None or "m_Scenes: []" in build_settings:
+        print("ERROR: DIFINDER_Arena is not enabled and registered in Editor Build Settings.")
+        sys.exit(1)
+
+    print("PASS: DIFINDER_Arena.unity is committed with a stable GUID and enabled in Editor Build Settings.")
+    print("PASS: Unity Cloud Pre-export hook and WebGL pre-build fallback are present.")
+    print("NOTE: Unity Editor compilation, Play Mode, and WebGL player export still require Unity Editor or Build Automation.")
