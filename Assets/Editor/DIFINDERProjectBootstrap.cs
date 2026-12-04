@@ -541,15 +541,20 @@ public static class DIFINDERProjectBootstrap
         levelSerialized.FindProperty("currentLevelIndex").intValue = 1;
         levelSerialized.FindProperty("directionalLight").objectReferenceValue = directionalLight;
         SerializedProperty levelEntries = levelSerialized.FindProperty("levels");
-        levelEntries.arraySize = 1;
-        SerializedProperty firstLevel = levelEntries.GetArrayElementAtIndex(0);
-        firstLevel.FindPropertyRelative("levelIndex").intValue = 1;
-        firstLevel.FindPropertyRelative("levelTitle").stringValue = "Forest Outpost";
-        firstLevel.FindPropertyRelative("sceneName").stringValue = "DIFINDER_Arena";
-        firstLevel.FindPropertyRelative("theme").enumValueIndex = (int)EnvironmentTheme.Forest;
-        firstLevel.FindPropertyRelative("startingGold").intValue = 500;
-        firstLevel.FindPropertyRelative("startingBaseHealth").intValue = 20;
-        firstLevel.FindPropertyRelative("researchPointsReward").intValue = 1;
+        string[] campaignTitles = { "Broken Perimeter", "Red Dust Convoy", "Whiteout Protocol", "The Shattered Moon", "Beacon Reborn" };
+        EnvironmentTheme[] campaignThemes = { EnvironmentTheme.Forest, EnvironmentTheme.Desert, EnvironmentTheme.SnowBase, EnvironmentTheme.AlienPlanet, EnvironmentTheme.AlienPlanet };
+        levelEntries.arraySize = campaignTitles.Length;
+        for (int levelIndex = 0; levelIndex < campaignTitles.Length; levelIndex++)
+        {
+            SerializedProperty entry = levelEntries.GetArrayElementAtIndex(levelIndex);
+            entry.FindPropertyRelative("levelIndex").intValue = levelIndex + 1;
+            entry.FindPropertyRelative("levelTitle").stringValue = campaignTitles[levelIndex];
+            entry.FindPropertyRelative("sceneName").stringValue = "DIFINDER_Arena";
+            entry.FindPropertyRelative("theme").enumValueIndex = (int)campaignThemes[levelIndex];
+            entry.FindPropertyRelative("startingGold").intValue = 500 + (levelIndex * 75);
+            entry.FindPropertyRelative("startingBaseHealth").intValue = 20 + (levelIndex * 2);
+            entry.FindPropertyRelative("researchPointsReward").intValue = levelIndex + 1;
+        }
         levelSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         GameObject heroSpawnObject = new GameObject("HeroSpawnPoint");
