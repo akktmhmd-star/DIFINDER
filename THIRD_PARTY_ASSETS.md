@@ -16,7 +16,19 @@ The project uses a stylized medieval-fantasy defense direction. These packs are 
 
 Kenney's Tower Defense Kit is published in OBJ, FBX, DAE, STL and glTF formats and explicitly states CC0 licensing. The KinemIQ FBX release is provided for Unity Humanoid import and its repository states CC0 licensing. See the original source pages before redistributing any source archive.
 
-## Import
+## Cloud import from iPad (no local Unity installation required)
+
+A GitHub Actions workflow now runs the pinned importer on a clean Windows runner and commits the verified binary models into the selected branch:
+
+- Open [Import DIFINDER production art](https://github.com/akktmhmd-star/DIFINDER/actions/workflows/import-production-art.yml).
+- Choose **Run workflow**.
+- Keep branch `work/guardian3d-stabilization`.
+- Leave **Skip animations** disabled for the complete pack.
+- Start the workflow and wait for the `Import, verify and commit` job to finish.
+
+The workflow validates that at least 10 real model files were extracted and commits the binaries plus the SHA-256 import report. The resulting push can then trigger the connected Unity Cloud Build target. A successful GitHub import job proves files were downloaded and committed; it does not by itself prove Unity model import, prefab integration, Play Mode, or WebGL runtime quality.
+
+## Local import (Windows PowerShell)
 
 From the repository root on Windows PowerShell:
 
