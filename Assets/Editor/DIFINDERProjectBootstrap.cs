@@ -54,29 +54,75 @@ public static class DIFINDERProjectBootstrap
     {
         Debug.Log("DIFINDER Cloud Build pre-export: ensuring starter assets and scene.");
 
-        // Re-create missing prefabs/materials even when the scene already exists.
-        // Keep an existing scene intact so Cloud Build never overwrites authored level changes.
         EnsureStarterAssets();
+        EnsureStarterSceneContent();
+        RegisterBuildScene();
 
-        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) == null)
-            GenerateStarterArena();
-        else
-        {
-            RegisterBuildScene();
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
-        }
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
 
-        SceneAsset scene = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
+        SceneAsset sceneAsset = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
         bool registered = false;
         foreach (EditorBuildSettingsScene buildScene in EditorBuildSettings.scenes)
+        {
             if (buildScene.enabled && buildScene.path == ScenePath)
+            {
                 registered = true;
+                break;
+            }
+        }
 
-        if (scene == null || !registered)
+        if (sceneAsset == null || !registered)
             throw new BuildFailedException("DIFINDER Cloud Build preparation failed: starter arena scene is missing or not enabled in Build Settings.");
 
         Debug.Log("DIFINDER Cloud Build preparation passed: " + ScenePath);
+    }
+
+    private static void EnsureStarterSceneContent()
+    {
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) == null)
+        {
+            GenerateStarterArena();
+            return;
+        }
+
+        Scene scene = SceneManager.GetSceneByPath(ScenePath);
+        bool openedForInspection = false;
+        if (!scene.IsValid() || !scene.isLoaded)
+        {
+            scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+            openedForInspection = true;
+        }
+
+        GameObject[] roots = scene.GetRootGameObjects();
+        bool hasSystems = false;
+        for (int i = 0; i < roots.Length; i++)
+        {
+            if (roots[i] != null && roots[i].name == "DIFINDER_Systems")
+            {
+                hasSystems = true;
+                break;
+            }
+        }
+
+        int rootCount = roots.Length;
+        if (openedForInspection)
+            EditorSceneManager.CloseScene(scene, true);
+
+        if (hasSystems)
+            return;
+
+        // The committed bootstrap scene is intentionally empty; populate it once.
+        // Never overwrite a non-empty authored scene that is missing its managers.
+        if (rootCount == 0)
+        {
+            GenerateStarterArena();
+            return;
+        }
+
+        throw new BuildFailedException(
+            "DIFINDER scene validation failed: " + ScenePath +
+            " contains authored objects but no DIFINDER_Systems root. Add the game managers or run Tools > DIFINDER > Generate Starter Arena after backing up the scene.");
     }
 
     private static void EnsureStarterAssets()
@@ -95,12 +141,26 @@ public static class DIFINDERProjectBootstrap
         GameObject commando = CreateHeroPrefab(CommandoPath, "Commando", true);
         GameObject sniper = CreateHeroPrefab(SniperPath, "Sniper", false);
 
-        if (enemy == null || bullet == null || rocket == null ||
-            commando == null || sniper == null || towers == null ||
-            towers.Length != 4 || System.Array.Exists(towers, item => item == null))
+        bool towerComponentsValid = towers != null && towers.Length == 4;
+        if (towerComponentsValid)
+        {
+            towerComponentsValid =
+                towers[0].GetComponent<MachineGunTower>() != null &&
+                towers[1].GetComponent<IceTower>() != null &&
+                towers[2].GetComponent<RocketTower>() != null &&
+                towers[3].GetComponent<LaserTower>() != null;
+        }
+
+        if (enemy == null || enemy.GetComponent<EnemyHealth>() == null ||
+            enemy.GetComponent<EnemyMovement>() == null ||
+            bullet == null || bullet.GetComponent<BulletProjectile>() == null ||
+            rocket == null || rocket.GetComponent<RocketProjectile>() == null ||
+            commando == null || commando.GetComponent<CommandoHero>() == null ||
+            sniper == null || sniper.GetComponent<SniperHero>() == null ||
+            !towerComponentsValid)
         {
             throw new BuildFailedException(
-                "DIFINDER Cloud Build preparation failed: one or more required starter prefabs could not be created.");
+                "DIFINDER Cloud Build preparation failed: a required prefab is missing its gameplay component. Check BasicEnemy, BasicBullet, BasicRocket, MachineGunTower, IceTower, RocketTower, LaserTower, Commando, and Sniper.");
         }
 
         AssetDatabase.SaveAssets();
@@ -112,10 +172,16 @@ public static class DIFINDERProjectBootstrap
         if (EditorApplication.isCompiling || EditorApplication.isUpdating)
             return;
 
-        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) == null)
-            GenerateStarterArena();
-        else
+        try
+        {
+            EnsureStarterSceneContent();
             EnsureBuildSceneIsRegistered();
+            AssetDatabase.SaveAssets();
+        }
+        catch (BuildFailedException exception)
+        {
+            Debug.LogError(exception.Message);
+        }
     }
 
     private static void EnsureBuildSceneIsRegistered()
