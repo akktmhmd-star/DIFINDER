@@ -57,6 +57,7 @@ public static class DIFINDERProjectBootstrap
 
         EnsureStarterAssets();
         EnsureStarterSceneContent();
+        RefreshWorldArtForCloudBuild();
         RegisterBuildScene();
 
         AssetDatabase.SaveAssets();
@@ -77,6 +78,37 @@ public static class DIFINDERProjectBootstrap
             throw new BuildFailedException("DIFINDER Cloud Build preparation failed: starter arena scene is missing or not enabled in Build Settings.");
 
         Debug.Log("DIFINDER Cloud Build preparation passed: " + ScenePath);
+    }
+
+    private static void RefreshWorldArtForCloudBuild()
+    {
+        Scene scene = SceneManager.GetSceneByPath(ScenePath);
+        bool openedForRefresh = false;
+        if (!scene.IsValid() || !scene.isLoaded)
+        {
+            scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+            openedForRefresh = true;
+        }
+
+        Scene previousActiveScene = SceneManager.GetActiveScene();
+        SceneManager.SetActiveScene(scene);
+        Transform[] route = new Transform[4];
+        for (int i = 0; i < route.Length; i++)
+        {
+            GameObject waypoint = GameObject.Find("Route_Waypoint_" + (i + 1));
+            if (waypoint == null)
+                throw new BuildFailedException("DIFINDER world-art refresh failed: missing Route_Waypoint_" + (i + 1) + ".");
+            route[i] = waypoint.transform;
+        }
+
+        DIFINDERWorldBuilder.Build(route);
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+
+        if (previousActiveScene.IsValid() && previousActiveScene.isLoaded)
+            SceneManager.SetActiveScene(previousActiveScene);
+        if (openedForRefresh)
+            EditorSceneManager.CloseScene(scene, true);
     }
 
     private static void EnsureStarterSceneContent()
