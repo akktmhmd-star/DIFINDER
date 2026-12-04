@@ -175,18 +175,29 @@ public static class DIFINDERWorldBuilder
         for (int i = 0; i < nodes.Length; i++)
         {
             GameObject node = nodes[i];
-            if (!node.name.StartsWith("BuildNode_")) continue;
+            if (node == null || !node.name.StartsWith("BuildNode_")) continue;
+
             Renderer renderer = node.GetComponent<Renderer>();
             if (renderer != null) renderer.sharedMaterial = pad;
-            CreatePrimitive(node.transform, PrimitiveType.Cylinder, "Pad_Rim",
+
+            // Cloud Build can run this generator more than once in the same workspace.
+            // Keep the art pass idempotent instead of stacking duplicate rings and lights.
+            Transform previousArt = node.transform.Find("DIFINDER_PadArt");
+            if (previousArt != null)
+                Object.DestroyImmediate(previousArt.gameObject);
+
+            GameObject artRoot = new GameObject("DIFINDER_PadArt");
+            artRoot.transform.SetParent(node.transform, false);
+
+            CreatePrimitive(artRoot.transform, PrimitiveType.Cylinder, "Pad_Rim",
                 new Vector3(0f, 0.40f, 0f), new Vector3(1.12f, 0.035f, 1.12f), padGlow);
-            CreatePrimitive(node.transform, PrimitiveType.Cylinder, "Pad_Inset",
+            CreatePrimitive(artRoot.transform, PrimitiveType.Cylinder, "Pad_Inset",
                 new Vector3(0f, 0.425f, 0f), new Vector3(0.88f, 0.025f, 0.88f), pad);
             for (int corner = 0; corner < 4; corner++)
             {
                 float x = corner % 2 == 0 ? -0.43f : 0.43f;
                 float z = corner < 2 ? -0.43f : 0.43f;
-                CreatePrimitive(node.transform, PrimitiveType.Sphere, "Pad_Light_" + corner,
+                CreatePrimitive(artRoot.transform, PrimitiveType.Sphere, "Pad_Light_" + corner,
                     new Vector3(x, 0.46f, z), Vector3.one * 0.09f, padGlow);
             }
         }
