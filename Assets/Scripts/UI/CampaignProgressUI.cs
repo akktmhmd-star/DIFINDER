@@ -13,7 +13,7 @@ public class CampaignProgressUI : MonoBehaviour
             return;
 
         const float panelWidth = 340f;
-        const float panelHeight = 430f;
+        const float panelHeight = Mathf.Min(650f, Screen.height - 70f);
         Rect toggle = new Rect(Screen.width - 154f, 12f, 142f, 30f);
         if (GUI.Button(toggle, isOpen ? "Close Campaign" : "Campaign Log"))
             isOpen = !isOpen;
@@ -31,9 +31,30 @@ public class CampaignProgressUI : MonoBehaviour
         GUILayout.Label("Companion Bond: " + data.companionBond + "/100");
         GUILayout.Label("Archive Knowledge: " + data.archiveKnowledge + "/100");
         GUILayout.Space(8f);
+        GUILayout.Label("CAMPAIGN — 18 OPERATIONS");
+        if (campaign.missions != null)
+        {
+            for (int i = 0; i < campaign.missions.Length; i++)
+            {
+                CampaignMission mission = campaign.missions[i];
+                if (mission == null) continue;
+                bool unlocked = mission.index <= data.highestUnlockedLevel;
+                bool current = campaign.CurrentMission != null && campaign.CurrentMission.index == mission.index;
+                GUILayout.BeginHorizontal("box");
+                GUILayout.BeginVertical();
+                GUILayout.Label(mission.index.ToString("00") + " — " + mission.title);
+                GUILayout.Label(mission.environment);
+                GUILayout.EndVertical();
+                GUI.enabled = unlocked && !current && LevelManager.Instance != null;
+                if (GUILayout.Button(current ? "Current" : (unlocked ? "Deploy" : "Locked"), GUILayout.Width(82f)))
+                    LevelManager.Instance.LoadLevelByIndex(mission.index);
+                GUI.enabled = true;
+                GUILayout.EndHorizontal();
+            }
+        }
+        GUILayout.Space(8f);
         GUILayout.Label("STORY DECISIONS");
-        // The current playable catalog still contains five prototype entries.
-        // Do not expose future chapter decisions until their actual mission scenes exist.
+        // Story decisions are only offered in their assigned mission.
         if (campaign.missions == null || campaign.missions.Length < 18)
         {
             GUILayout.Label("Story choices unlock when the full 18-mission campaign is connected.");
