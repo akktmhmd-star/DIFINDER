@@ -207,7 +207,7 @@ public static class DIFINDERWorldBuilder
         GameObject item = GameObject.CreatePrimitive(type);
         item.name = name;
         item.transform.SetParent(parent, false);
-        item.transform.position = position;
+        item.transform.localPosition = position;
         item.transform.localScale = scale;
         Renderer renderer = item.GetComponent<Renderer>();
         if (renderer != null) renderer.sharedMaterial = material;
