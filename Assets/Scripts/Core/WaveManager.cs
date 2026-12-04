@@ -72,7 +72,7 @@ public class WaveManager : MonoBehaviour
 
     private void BuildMissionWaveSet()
     {
-        int mission = LevelManager.Instance != null ? Mathf.Clamp(LevelManager.Instance.currentLevelIndex, 1, 5) : 1;
+        int mission = LevelManager.Instance != null ? Mathf.Clamp(LevelManager.Instance.currentLevelIndex, 1, 18) : 1;
         GameObject baseEnemy = null;
         if (waves != null && waves.Count > 0 && waves[0] != null && waves[0].groups != null && waves[0].groups.Count > 0)
             baseEnemy = waves[0].groups[0].enemyPrefab;
@@ -86,11 +86,24 @@ public class WaveManager : MonoBehaviour
         // through distinct combat stat profiles until dedicated enemy prefabs are bound.
         string[][] roles =
         {
-            new[] { "Scout", "Raider", "Bulwark", "Saboteur", "Siege" },
-            new[] { "Raider", "Flanker", "Bulwark", "Saboteur", "Convoy Breaker" },
-            new[] { "Scout", "Warden", "Flanker", "Siege", "Frost Warden" },
-            new[] { "Rift Stalker", "Bulwark", "Saboteur", "Rift Warden", "Rift Titan" },
-            new[] { "Crown Guard", "Siege", "Saboteur", "Hollow Elite", "Hollow Crown" }
+            new[] { "Scout", "Raider", "Bulwark", "Saboteur", "Siege Brute" },
+            new[] { "Tracker", "Pursuer", "Raider", "Flanker", "Tracker Alpha" },
+            new[] { "Raider", "Pump Saboteur", "Bulwark", "Dune Rig", "Dune-Rig Raider" },
+            new[] { "Dune Scout", "Flanker", "Sand Bulwark", "Saboteur", "Convoy Breaker" },
+            new[] { "Scavenger", "Raider", "Reservoir Guard", "Siege", "Reservoir Mauler" },
+            new[] { "Cinder Scout", "Workshop Raider", "Fuel Saboteur", "Bulwark", "Cinder Engine" },
+            new[] { "Frost Scout", "Warden", "Flanker", "Siege", "Frost Warden" },
+            new[] { "Whiteout Stalker", "Snow Raider", "Avalanche Guard", "Flanker", "Whiteout Stalker" },
+            new[] { "Signal Mimic", "Oath Guard", "Saboteur", "Heavy Guard", "Oathbreaker" },
+            new[] { "Canyon Scout", "Convoy Raider", "Flanker", "Route Saboteur", "Canyon Hunter" },
+            new[] { "Choir Wisp", "Archive Raider", "Bulwark", "Resonance Thief", "Choir Breaker" },
+            new[] { "Disruptor", "Choir Wisp", "Flanker", "Signal Leech", "Resonance Warden" },
+            new[] { "Vault Scout", "Sentinel", "Archive Guard", "Saboteur", "Vault Sentinel" },
+            new[] { "Rift Stalker", "Riftling", "Bulwark", "Rift Warden", "Rift Titan" },
+            new[] { "Echo Scout", "False Marshal", "Signal Mimic", "Crown Guard", "Echo Marshal" },
+            new[] { "Capital Raider", "Crown Guard", "Siege", "Evacuation Hunter", "Crown Vanguard" },
+            new[] { "Crown Guard", "Siege", "Saboteur", "Hollow Elite", "The Hollow Crown" },
+            new[] { "First Echo", "Network Wraith", "Crown Remnant", "Core Breaker", "The First Signal" }
         };
         int[] counts = { 5 + mission, 7 + mission, 8 + mission, 10 + mission, 1 };
         float[] health = { 0.8f, 1f, 1.25f, 1.5f, 3.5f };
@@ -100,7 +113,7 @@ public class WaveManager : MonoBehaviour
         waves = new List<WaveData>();
         for (int i = 0; i < 5; i++)
         {
-            float chapterScale = 1f + ((mission - 1) * 0.18f);
+            float chapterScale = 1f + ((mission - 1) * 0.075f);
             WaveData data = new WaveData { waveTitle = "Chapter " + mission + " / " + roles[mission - 1][i] };
             data.groups.Add(new WaveGroup
             {
