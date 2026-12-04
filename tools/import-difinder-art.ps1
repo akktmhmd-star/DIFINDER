@@ -60,7 +60,7 @@ try {
         }
         New-Item -ItemType Directory -Force -Path $destination | Out-Null
         Expand-Archive -LiteralPath $archive -DestinationPath $destination -Force
-        $report += "| $($pack.Name) | [$($pack.Source)]($($pack.Source)) | CC0 1.0 | `$actual` |"
+        $report += "| $($pack.Name) | [$($pack.Source)]($($pack.Source)) | CC0 1.0 | $actual |"
         Write-Host "Verified and extracted $($pack.Name) -> Assets/Art/ThirdParty/$($pack.Folder)"
     }
 
