@@ -576,3 +576,11 @@ This bible is a narrative and design target. The existing project has an initial
 - full Unity Play Mode, build, and target-device validation.
 
 The design must be implemented incrementally, with each acceptance gate evidenced by tests. Do not mark a chapter complete because its title or briefing appears in a UI panel.
+
+
+##  Implementation status — source integration
+
+The repository now contains a runtime catalog of 18 mission entries, each with a distinct briefing, story beat, objective, doctrine recommendation, environment label, and named encounter. The project bootstrap creates 18 progression entries and the campaign log lists unlocked deployments. The wave generator selects a mission-specific five-wave role profile and increases pressure across the campaign.
+
+**Important production boundary:** these 18 entries currently reuse the existing `DIFINDER_Arena` Unity scene and the existing base enemy prefab. Environment labels and lighting themes vary, but dedicated handcrafted maps, unique enemy prefabs, cinematic dialogue sequences, voice acting, and playable standalone side-operation scenes are not yet present. Side-operation content remains specified in the narrative bible; it must not be represented as completed merely because it appears in the catalog. The source audit is not a Unity Editor compile or Play Mode test.
+
