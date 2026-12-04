@@ -51,6 +51,32 @@ public class WaveManager : MonoBehaviour
             StartNextWave();
     }
 
+    public void BeginMission()
+    {
+        if (waveRoutine != null)
+            StopCoroutine(waveRoutine);
+        waveRoutine = null;
+        IsWaveActive = false;
+
+        List<EnemyHealth> previousEnemies = new List<EnemyHealth>(activeEnemies);
+        activeEnemies.Clear();
+        for (int i = 0; i < previousEnemies.Count; i++)
+        {
+            EnemyHealth enemy = previousEnemies[i];
+            if (enemy == null) continue;
+            enemy.OnEnemyDied -= HandleEnemyDied;
+            if (ObjectPool.Instance != null)
+                ObjectPool.Instance.Despawn(enemy.gameObject);
+            else
+                Destroy(enemy.gameObject);
+        }
+
+        CurrentWave = 0;
+        BuildMissionWaveSet();
+        OnWaveProgressChanged?.Invoke(CurrentWave, TotalWaves, activeEnemies.Count);
+        CampaignDirector.Instance?.ReportWaveProgress(CurrentWave, TotalWaves, activeEnemies.Count);
+    }
+
     public void StartNextWave()
     {
         PruneInactiveEnemies();
