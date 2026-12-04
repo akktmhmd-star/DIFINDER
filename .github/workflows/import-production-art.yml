@@ -1,6 +1,11 @@
 name: Import DIFINDER production art
 
 on:
+  push:
+    branches:
+      - work/guardian3d-stabilization
+    paths:
+      - .github/workflows/import-production-art.yml
   workflow_dispatch:
     inputs:
       branch:
