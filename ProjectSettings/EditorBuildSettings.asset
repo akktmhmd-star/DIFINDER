@@ -4,5 +4,8 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/DIFINDER_Arena.unity
+    guid: 7e6d2d1e04bf4b2da7d55be9340c8a62
   m_configObjects: {}
