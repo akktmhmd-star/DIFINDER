@@ -158,6 +158,41 @@ try {
         Write-Host "Verified GLB: $($item.Name) ($((Get-Item $destination).Length) bytes)"
     }
 
+
+    # Additional animated enemy models from Gobkit, pinned to an immutable upstream commit.
+    # The upstream repository LICENSE is CC0 1.0; only the minion enemy pack is imported here.
+    $gobkitRepo = "Ariescar/gobkit-free-assets"
+    $gobkitCommit = "4e73c68fa6e8ca9d948fcc0ce7215c830a022c3b"
+    $gobkitFiles = @(
+        "minion/minion-a01.glb",
+        "minion/minion-a02.glb",
+        "minion/minion-b01.glb",
+        "minion/minion-b02.glb",
+        "minion/minion-c01.glb",
+        "minion/minion-c02.glb",
+        "minion/minion-d01.glb",
+        "minion/minion-d02.glb"
+    )
+    $gobkitLicenseUrl = "https://github.com/$gobkitRepo/blob/$gobkitCommit/LICENSE"
+    foreach ($relativePath in $gobkitFiles) {
+        $assetName = [System.IO.Path]::GetFileNameWithoutExtension($relativePath)
+        $downloadUrl = "https://raw.githubusercontent.com/$gobkitRepo/$gobkitCommit/$relativePath"
+        $destination = Join-Path $targetRoot ("enemies/Gobkit-" + $assetName + ".glb")
+        $temporaryFile = Join-Path $tempRoot ("Gobkit-" + $assetName + ".glb")
+        Write-Host "Downloading pinned Gobkit enemy $assetName..."
+        Invoke-WebRequest -Uri $downloadUrl -OutFile $temporaryFile -MaximumRedirection 5
+        Assert-GlbFile -Path $temporaryFile -AssetName ("Gobkit-" + $assetName)
+        $hash = (Get-FileHash -LiteralPath $temporaryFile -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ((Test-Path $destination) -and -not $Force) {
+            $existingHash = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($existingHash -ne $hash) { throw "Existing Gobkit asset differs from pinned source: $destination. Re-run with -Force after review." }
+        } else {
+            Copy-Item -LiteralPath $temporaryFile -Destination $destination -Force
+        }
+        $report += "| Gobkit-$assetName | enemies | Gobkit Minion Pack | CC0 1.0 (repository LICENSE) | $hash |"
+        Write-Host "Verified Gobkit GLB: $assetName"
+    }
+
     $modelFiles = @(Get-ChildItem -LiteralPath $targetRoot -Recurse -File -Filter "*.glb")
     if ($modelFiles.Count -lt $selectedAssets.Count) {
         throw "Imported GLB inventory incomplete: expected $($selectedAssets.Count), found $($modelFiles.Count)."
