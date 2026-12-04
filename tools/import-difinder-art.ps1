@@ -99,7 +99,8 @@ try {
         $relativePath = [string]$entry[0].src
         if ($relativePath.StartsWith("/") -or $relativePath.Contains("..")) { throw "Unsafe source path rejected: $relativePath" }
         $downloadUrl = $rawRoot + $relativePath
-        $destination = Join-Path $targetRoot ($item.Category + "/" + $item.Name + ".glb")
+        $outputName = [System.IO.Path]::GetFileNameWithoutExtension($item.Name)
+        $destination = Join-Path $targetRoot ($item.Category + "/" + $outputName + ".glb")
         $destinationFolder = Split-Path -Parent $destination
         New-Item -ItemType Directory -Force -Path $destinationFolder | Out-Null
         $temporaryFile = Join-Path $tempRoot ($item.Name + ".glb")
