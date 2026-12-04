@@ -74,22 +74,22 @@ public class CampaignDirector : MonoBehaviour
 
     public CampaignStoryChoice[] storyChoices =
     {
-        new CampaignStoryChoice { id="orchard_save_workers", missionIndex=2, prompt="The Orchard pump is failing. What do you protect first?", optionA="Evacuate the workers", optionB="Preserve the water pump" },
-        new CampaignStoryChoice { id="refinery_choice", missionIndex=4, prompt="The refinery is under attack. Which asset do you secure?", optionA="The militia workshop", optionB="The fuel stores" },
-        new CampaignStoryChoice { id="choir_archive", missionIndex=10, prompt="The Quiet Choir archive is exposed. What do you preserve?", optionA="Civilian recordings", optionB="Tactical signal data" },
+        new CampaignStoryChoice { id="orchard_save_workers", missionIndex=3, prompt="The Orchard pump is failing. What do you protect first?", optionA="Evacuate the workers", optionB="Preserve the water pump" },
+        new CampaignStoryChoice { id="refinery_choice", missionIndex=6, prompt="The refinery is under attack. Which asset do you secure?", optionA="The militia workshop", optionB="The fuel stores" },
+        new CampaignStoryChoice { id="choir_archive", missionIndex=11, prompt="The Quiet Choir archive is exposed. What do you preserve?", optionA="Civilian recordings", optionB="Tactical signal data" },
         new CampaignStoryChoice { id="last_evacuation", missionIndex=16, prompt="Only two evacuation routes can be defended. Which priority guides the defense?", optionA="Protect the largest civilian group", optionB="Keep the Beacon power station online" }
     };
 
     public CampaignOptionalOperation[] optionalOperations =
     {
-        new CampaignOptionalOperation { id="lost_survey_team", missionIndex=1, title="The Lost Survey Team", rewardDescription="Map intelligence", researchReward=1, trustReward=5, archiveReward=2 },
-        new CampaignOptionalOperation { id="water_for_kharon", missionIndex=3, title="Water for Kharon", rewardDescription="Repair efficiency research", researchReward=2, trustReward=5 },
-        new CampaignOptionalOperation { id="names_we_keep", missionIndex=5, title="The Names We Keep", rewardDescription="Archive records", researchReward=1, trustReward=2, archiveReward=8 },
-        new CampaignOptionalOperation { id="no_one_left_in_snow", missionIndex=7, title="No One Left in the Snow", rewardDescription="Frostline support squad", researchReward=2, trustReward=8 },
-        new CampaignOptionalOperation { id="quiet_choir_song", missionIndex=10, title="The Quiet Choir's Last Song", rewardDescription="Signal scan research", researchReward=1, archiveReward=8 },
-        new CampaignOptionalOperation { id="old_security_oath", missionIndex=8, title="The Old Security Oath", rewardDescription="Kade defensive upgrade", researchReward=2 },
-        new CampaignOptionalOperation { id="nimas_route", missionIndex=9, title="Nima's Route", rewardDescription="Alternate campaign route", researchReward=1, trustReward=6 },
-        new CampaignOptionalOperation { id="seras_ledger", missionIndex=12, title="Sera's Ledger", rewardDescription="Original Beacon records", researchReward=2, archiveReward=12 }
+        new CampaignOptionalOperation { id="lost_survey_team", missionIndex=2, title="The Lost Survey Team", rewardDescription="Map intelligence", researchReward=1, trustReward=5, archiveReward=2 },
+        new CampaignOptionalOperation { id="water_for_kharon", missionIndex=5, title="Water for Kharon", rewardDescription="Repair efficiency research", researchReward=2, trustReward=5 },
+        new CampaignOptionalOperation { id="names_we_keep", missionIndex=11, title="The Names We Keep", rewardDescription="Archive records", researchReward=1, trustReward=2, archiveReward=8 },
+        new CampaignOptionalOperation { id="no_one_left_in_snow", missionIndex=8, title="No One Left in the Snow", rewardDescription="Frostline support squad", researchReward=2, trustReward=8 },
+        new CampaignOptionalOperation { id="quiet_choir_song", missionIndex=12, title="The Quiet Choir's Last Song", rewardDescription="Signal scan research", researchReward=1, archiveReward=8 },
+        new CampaignOptionalOperation { id="old_security_oath", missionIndex=9, title="The Old Security Oath", rewardDescription="Kade defensive upgrade", researchReward=2 },
+        new CampaignOptionalOperation { id="nimas_route", missionIndex=10, title="Nima's Route", rewardDescription="Alternate campaign route", researchReward=1, trustReward=6 },
+        new CampaignOptionalOperation { id="seras_ledger", missionIndex=13, title="Sera's Ledger", rewardDescription="Original Beacon records", researchReward=2, archiveReward=12 }
     };
     public int CurrentWave { get; private set; }
     public int TotalWaves { get; private set; } = 5;
