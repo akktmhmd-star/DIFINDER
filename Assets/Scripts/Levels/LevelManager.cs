@@ -106,6 +106,21 @@ public class LevelManager : MonoBehaviour
         }
 
         currentLevelIndex = levelIndex;
+        Scene activeScene = SceneManager.GetActiveScene();
+        if (activeScene.IsValid() && activeScene.name == definition.sceneName)
+        {
+            sceneConfigured = false;
+            ConfigureForScene(activeScene);
+            if (CampaignDirector.Instance != null &&
+                !CampaignDirector.Instance.BeginMission(levelIndex))
+                return false;
+
+            WaveManager waveManager = FindObjectOfType<WaveManager>();
+            if (waveManager != null)
+                waveManager.BeginMission();
+            return true;
+        }
+
         sceneConfigured = false;
         SceneManager.LoadScene(definition.sceneName);
         return true;
