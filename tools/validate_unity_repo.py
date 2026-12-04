@@ -59,7 +59,20 @@ for relative_path, required_symbols in asset_pipeline_contracts.items():
     if missing:
         print(f"ERROR: art asset pipeline contract failed in {relative_path}: {', '.join(missing)}")
         sys.exit(1)
-print("PASS: CC0 art acquisition, SHA-256 verification, and Unity imported-art audit contracts are present.")
+
+print("PASS: pinned CC0 GLB acquisition, structural validation, and Unity glTFast dependency contracts are present.")
+
+third_party_root = ROOT / "Assets/Art/ThirdParty"
+if third_party_root.exists():
+    imported_glbs = list(third_party_root.rglob("*.glb"))
+    report_path = ROOT / "THIRD_PARTY_ASSET_IMPORT_REPORT.md"
+    if len(imported_glbs) < 10:
+        print(f"ERROR: imported GLB inventory is below the required threshold: {len(imported_glbs)}.")
+        sys.exit(1)
+    if not report_path.exists() or f"Verified GLB files: {len(imported_glbs)}" not in report_path.read_text(encoding="utf-8-sig"):
+        print("ERROR: GLB inventory and third-party import report are missing or inconsistent.")
+        sys.exit(1)
+    print(f"PASS: {len(imported_glbs)} committed GLB source models match the import report.")
 
 contracts = {
     "Assets/Scripts/Core/GameManager.cs": [
