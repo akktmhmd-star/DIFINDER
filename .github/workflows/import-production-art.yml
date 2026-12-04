@@ -42,9 +42,9 @@ jobs:
       - name: Download, verify and import CC0 art packs
         shell: pwsh
         run: |
-          $args = @("-ExecutionPolicy", "Bypass", "-File", "tools/import-difinder-art.ps1")
-          if ("${{ inputs.skip_animations }}" -eq "true") { $args += "-SkipAnimations" }
-          & powershell @args
+          $scriptArgs = @("-ExecutionPolicy", "Bypass", "-File", "tools/import-difinder-art.ps1")
+          if ("${{ inputs.skip_animations }}" -eq "true") { $scriptArgs += "-SkipAnimations" }
+          & powershell @scriptArgs
           if ($LASTEXITCODE -ne 0) { throw "Art import failed with exit code $LASTEXITCODE" }
 
       - name: Validate imported asset payload
