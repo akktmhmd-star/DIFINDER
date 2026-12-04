@@ -30,7 +30,7 @@ $selectedAssets = @(
     @{ Name="q-monsters-dragon"; Path="assets/enemies/q-monsters-dragon.glb"; Category="enemies"; Pack="Quaternius lowpoly-animated-monsters" },
     @{ Name="q-monsters-skeleton"; Path="assets/enemies/q-monsters-skeleton.glb"; Category="enemies"; Pack="Quaternius lowpoly-animated-monsters" },
     @{ Name="q-monsters-slime"; Path="assets/enemies/q-monsters-slime.glb"; Category="enemies"; Pack="Quaternius lowpoly-animated-monsters" },
-    @{ Name="q-toonshooter-b-alien"; Path="assets/enemies/q-toonshooter-b-alien.glb"; Category="enemies"; Pack="Quaternius Toon Shooter Game Kit" },
+    @{ Name="q-toonshooter-b-alien.glb"; Path="assets/enemies/q-toonshooter-b-alien.glb"; Category="enemies"; Pack="Quaternius Toon Shooter Game Kit" },
     @{ Name="k-weapon-machinegun"; Path="assets/weapons/k-weapon-machinegun.glb"; Category="weapons"; Pack="Kenney weapon" },
     @{ Name="k-weapon-rocketlauncher"; Path="assets/weapons/k-weapon-rocketlauncher.glb"; Category="weapons"; Pack="Kenney weapon" },
     @{ Name="k-weapon-rocketlaunchermodern"; Path="assets/weapons/k-weapon-rocketlaunchermodern.glb"; Category="weapons"; Pack="Kenney weapon" },
