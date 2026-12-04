@@ -34,6 +34,46 @@ if (-not $SkipAnimations) {
     }
 }
 
+function Expand-VerifiedArchive {
+    param(
+        [Parameter(Mandatory=$true)][string]$Archive,
+        [Parameter(Mandatory=$true)][string]$Destination,
+        [Parameter(Mandatory=$true)][string]$PackName
+    )
+
+    New-Item -ItemType Directory -Force -Path $Destination | Out-Null
+    $extracted = $false
+    $tarCommand = Get-Command tar.exe -ErrorAction SilentlyContinue
+
+    # Windows hosted runners include bsdtar. Prefer it for long paths and
+    # Unicode archive entries; fall back to PowerShell's ZIP implementation.
+    if ($null -ne $tarCommand) {
+        & $tarCommand.Source -xf $Archive -C $Destination
+        if ($LASTEXITCODE -eq 0) {
+            $extracted = $true
+        } else {
+            Write-Warning "tar.exe could not extract $PackName (exit $LASTEXITCODE); retrying with Expand-Archive."
+            Get-ChildItem -LiteralPath $Destination -Force -ErrorAction SilentlyContinue |
+                Remove-Item -Recurse -Force -ErrorAction Stop
+        }
+    }
+
+    if (-not $extracted) {
+        try {
+            Expand-Archive -LiteralPath $Archive -DestinationPath $Destination -Force -ErrorAction Stop
+            $extracted = $true
+        } catch {
+            throw "Extraction failed for $PackName after tar.exe/Expand-Archive fallback. Archive: $Archive. Details: $($_.Exception.Message)"
+        }
+    }
+
+    $files = @(Get-ChildItem -LiteralPath $Destination -Recurse -File -ErrorAction Stop)
+    if ($files.Count -eq 0) {
+        throw "Extraction produced no files for $PackName. The verified ZIP may have an unexpected layout."
+    }
+    Write-Host "Extracted $($files.Count) files from $PackName."
+}
+
 $report = @(
     "# DIFINDER third-party art import report",
     "",
@@ -58,8 +98,7 @@ try {
         if ((Test-Path $destination) -and $Force) {
             Remove-Item -Recurse -Force $destination
         }
-        New-Item -ItemType Directory -Force -Path $destination | Out-Null
-        Expand-Archive -LiteralPath $archive -DestinationPath $destination -Force
+        Expand-VerifiedArchive -Archive $archive -Destination $destination -PackName $pack.Name
         $report += "| $($pack.Name) | [$($pack.Source)]($($pack.Source)) | CC0 1.0 | $actual |"
         Write-Host "Verified and extracted $($pack.Name) -> Assets/Art/ThirdParty/$($pack.Folder)"
     }
