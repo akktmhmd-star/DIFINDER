@@ -23,18 +23,20 @@ permissions:
   contents: write
 
 concurrency:
-  group: difinder-art-import-${{ inputs.branch }}
+  group: difinder-art-import-${{ inputs.branch || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   import-art:
     runs-on: windows-latest
     timeout-minutes: 45
+    env:
+      TARGET_BRANCH: ${{ inputs.branch || github.ref_name }}
     steps:
       - name: Checkout target branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.branch }}
+          ref: ${{ env.TARGET_BRANCH }}
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -71,5 +73,5 @@ jobs:
             "No new asset changes to commit." | Tee-Object -FilePath "$env:GITHUB_STEP_SUMMARY" -Append
           } else {
             git commit -m "Import SHA-verified CC0 production art assets"
-            git push origin "HEAD:${{ inputs.branch }}"
+            git push origin "HEAD:$env:TARGET_BRANCH"
           }
