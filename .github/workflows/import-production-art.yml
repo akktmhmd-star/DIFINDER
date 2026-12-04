@@ -51,7 +51,7 @@ jobs:
         run: |
           $scriptArgs = @("-ExecutionPolicy", "Bypass", "-File", "tools/import-difinder-art.ps1")
           if ("${{ inputs.skip_animations }}" -eq "true") { $scriptArgs += "-SkipAnimations" }
-          & powershell @scriptArgs
+          & pwsh @scriptArgs
           if ($LASTEXITCODE -ne 0) { throw "Art import failed with exit code $LASTEXITCODE" }
 
       - name: Validate imported asset payload
