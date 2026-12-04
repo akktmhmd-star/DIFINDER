@@ -22,7 +22,9 @@ public static class DIFINDERStylizedAssets {
   for(int i=root.childCount-1;i>=0;i--)
   {
    Transform child=root.GetChild(i);
-   if(child.name.StartsWith("Reinforcement_")) Object.DestroyImmediate(child.gameObject);
+   if(child.name=="TurretPivot") continue;
+   if(child.name.StartsWith("Reinforcement_") || child.name=="Barrel" || child.name.StartsWith("CryoSpire_"))
+    Object.DestroyImmediate(child.gameObject);
   }
 
   Material accent=kind==1?ice:kind==2?red:kind==3?teal:gold;
