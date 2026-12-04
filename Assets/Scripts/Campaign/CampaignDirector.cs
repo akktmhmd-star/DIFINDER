@@ -2,6 +2,26 @@ using System;
 using UnityEngine;
 
 [Serializable]
+public class CampaignStoryChoice
+{
+    public string id;
+    public string prompt;
+    public string optionA;
+    public string optionB;
+}
+
+[Serializable]
+public class CampaignOptionalOperation
+{
+    public string id;
+    public string title;
+    public string rewardDescription;
+    public int researchReward = 1;
+    public int trustReward;
+    public int archiveReward;
+}
+
+[Serializable]
 public class CampaignMission
 {
     public int index;
@@ -36,6 +56,26 @@ public class CampaignDirector : MonoBehaviour
     };
 
     public CampaignMission CurrentMission { get; private set; }
+
+    public CampaignStoryChoice[] storyChoices =
+    {
+        new CampaignStoryChoice { id="orchard_save_workers", prompt="The Orchard pump is failing. What do you protect first?", optionA="Evacuate the workers", optionB="Preserve the water pump" },
+        new CampaignStoryChoice { id="refinery_choice", prompt="The refinery is under attack. Which asset do you secure?", optionA="The militia workshop", optionB="The fuel stores" },
+        new CampaignStoryChoice { id="choir_archive", prompt="The Quiet Choir archive is exposed. What do you preserve?", optionA="Civilian recordings", optionB="Tactical signal data" },
+        new CampaignStoryChoice { id="last_evacuation", prompt="Only two evacuation routes can be defended. Which priority guides the defense?", optionA="Protect the largest civilian group", optionB="Keep the Beacon power station online" }
+    };
+
+    public CampaignOptionalOperation[] optionalOperations =
+    {
+        new CampaignOptionalOperation { id="lost_survey_team", title="The Lost Survey Team", rewardDescription="Map intelligence", researchReward=1, trustReward=5, archiveReward=2 },
+        new CampaignOptionalOperation { id="water_for_kharon", title="Water for Kharon", rewardDescription="Repair efficiency research", researchReward=2, trustReward=5 },
+        new CampaignOptionalOperation { id="names_we_keep", title="The Names We Keep", rewardDescription="Archive records", researchReward=1, trustReward=2, archiveReward=8 },
+        new CampaignOptionalOperation { id="no_one_left_in_snow", title="No One Left in the Snow", rewardDescription="Frostline support squad", researchReward=2, trustReward=8 },
+        new CampaignOptionalOperation { id="quiet_choir_song", title="The Quiet Choir's Last Song", rewardDescription="Signal scan research", researchReward=1, archiveReward=8 },
+        new CampaignOptionalOperation { id="old_security_oath", title="The Old Security Oath", rewardDescription="Kade defensive upgrade", researchReward=2 },
+        new CampaignOptionalOperation { id="nimas_route", title="Nima's Route", rewardDescription="Alternate campaign route", researchReward=1, trustReward=6 },
+        new CampaignOptionalOperation { id="seras_ledger", title="Sera's Ledger", rewardDescription="Original Beacon records", researchReward=2, archiveReward=12 }
+    };
     public int CurrentWave { get; private set; }
     public int TotalWaves { get; private set; } = 5;
     public int EnemiesRemaining { get; private set; }
@@ -80,6 +120,56 @@ public class CampaignDirector : MonoBehaviour
             if (catalog[i] != null && catalog[i].index == index)
                 return catalog[i];
         return catalog[0];
+    }
+
+    public bool ApplyStoryChoice(string choiceId, bool chooseOptionA)
+    {
+        if (SaveSystem.Instance == null || string.IsNullOrWhiteSpace(choiceId))
+            return false;
+        CampaignStoryChoice choice = Array.Find(storyChoices, item => item != null && item.id == choiceId);
+        if (choice == null || SaveSystem.Instance.HasCampaignFlag(choiceId))
+            return false;
+
+        int trust = 0, stability = 0, companion = 0, archive = 0;
+        switch (choiceId)
+        {
+            case "orchard_save_workers": trust = chooseOptionA ? 8 : 2; stability = chooseOptionA ? 0 : 5; break;
+            case "refinery_choice": trust = chooseOptionA ? 4 : 0; stability = chooseOptionA ? 0 : 6; break;
+            case "choir_archive": archive = chooseOptionA ? 8 : 2; companion = chooseOptionA ? 3 : 0; break;
+            case "last_evacuation": trust = chooseOptionA ? 8 : 1; stability = chooseOptionA ? 0 : 8; break;
+        }
+        SaveSystem.Instance.ApplyCampaignChoice(choiceId, trust, stability, companion, archive);
+        OnStoryBeat?.Invoke("Decision recorded: " + (chooseOptionA ? choice.optionA : choice.optionB));
+        return true;
+    }
+
+    public bool CompleteOptionalOperation(string operationId)
+    {
+        if (SaveSystem.Instance == null) return false;
+        CampaignOptionalOperation operation = Array.Find(optionalOperations, item => item != null && item.id == operationId);
+        if (operation == null) return false;
+        bool completed = SaveSystem.Instance.CompleteOptionalOperation(
+            operation.id, operation.researchReward, operation.trustReward, operation.archiveReward);
+        if (completed) OnStoryBeat?.Invoke("Optional operation secured: " + operation.title);
+        return completed;
+    }
+
+    public string GetRecommendedEnding()
+    {
+        if (SaveSystem.Instance == null || SaveSystem.Instance.CurrentData == null) return "guided_beacon";
+        PlayerSaveData data = SaveSystem.Instance.CurrentData;
+        if (data.settlementTrust >= 60 && data.companionBond >= 35) return "distributed_hearth";
+        if (data.archiveKnowledge >= 60 && data.networkStability < 35) return "silent_horizon";
+        return "guided_beacon";
+    }
+
+    public bool SelectEnding(string endingId)
+    {
+        if (endingId != "distributed_hearth" && endingId != "guided_beacon" && endingId != "silent_horizon")
+            return false;
+        if (SaveSystem.Instance == null) return false;
+        SaveSystem.Instance.SetCampaignEnding(endingId);
+        return true;
     }
 
     public void ReportWaveProgress(int current, int total, int activeEnemies)
