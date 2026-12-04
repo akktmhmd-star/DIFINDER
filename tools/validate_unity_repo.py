@@ -49,7 +49,7 @@ asset_pipeline_contracts = {
         "Mesh", "Texture2D",
     ],
     "THIRD_PARTY_ASSETS.md": [
-        "CC0", "SHA-256", "Integration boundary", "Pinned source commit",
+        "CC0", "SHA-256", "Integration boundary", "Pinned source revision",
         "glTFast", "Play Mode",
     ],
 }
