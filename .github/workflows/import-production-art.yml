@@ -6,6 +6,7 @@ on:
       - work/guardian3d-stabilization
     paths:
       - .github/workflows/import-production-art.yml
+      - tools/import-difinder-art.ps1
   workflow_dispatch:
     inputs:
       branch:
