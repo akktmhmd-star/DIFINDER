@@ -36,12 +36,21 @@ public class DIFINDERQuickControls : MonoBehaviour
 
     private void OnGUI()
     {
-        GUI.Box(new Rect(12, 12, 270, 455), "DIFINDER - Guardian 3D");
+        CampaignDirector campaign = CampaignDirector.Instance;
+        GUI.Box(new Rect(12, 12, 290, 535), "DIFINDER - Guardian 3D");
+        if (campaign != null && campaign.CurrentMission != null)
+        {
+            GUI.Label(new Rect(24, 34, 266, 22), "CHAPTER " + campaign.CurrentMission.index + ": " + campaign.CurrentMission.title);
+            GUI.Label(new Rect(24, 54, 266, 36), campaign.CurrentMission.environment);
+            GUI.Label(new Rect(24, 88, 266, 58), campaign.CurrentMission.briefing);
+            GUI.Label(new Rect(24, 145, 266, 38), "Doctrine: " + campaign.CurrentMission.recommendedDoctrine);
+            GUI.Label(new Rect(24, 184, 266, 38), "Objective: " + campaign.ObjectiveStatus);
+        }
         if (gameManager != null)
         {
-            GUI.Label(new Rect(24, 42, 240, 22), "Gold: " + gameManager.playerGold);
-            GUI.Label(new Rect(24, 64, 240, 22), "Energy: " + gameManager.playerEnergy);
-            GUI.Label(new Rect(24, 86, 240, 22), "Base HP: " + gameManager.baseHealth);
+            GUI.Label(new Rect(24, 222, 260, 22), "Gold: " + gameManager.playerGold);
+            GUI.Label(new Rect(24, 244, 260, 22), "Energy: " + gameManager.playerEnergy);
+            GUI.Label(new Rect(24, 266, 260, 22), "Base HP: " + gameManager.baseHealth);
         }
 
         for (int i = 0; i < towerNames.Length; i++)
@@ -49,7 +58,7 @@ public class DIFINDERQuickControls : MonoBehaviour
             int row = i / 2;
             int col = i % 2;
             if (towerPrefabs != null && i < towerPrefabs.Length &&
-                GUI.Button(new Rect(24 + col * 116, 112 + row * 28, 108, 24), towerNames[i]))
+                GUI.Button(new Rect(24 + col * 126, 292 + row * 28, 118, 24), towerNames[i]))
             {
                 if (buildManager != null && towerPrefabs[i] != null)
                     buildManager.SelectTowerPrefab(towerPrefabs[i]);
@@ -58,28 +67,28 @@ public class DIFINDERQuickControls : MonoBehaviour
 
         if (waveManager != null)
         {
-            GUI.Label(new Rect(12, 190, 260, 22),
+            GUI.Label(new Rect(12, 348, 280, 22),
                 "Wave: " + waveManager.CurrentWave + "/" + waveManager.TotalWaves +
                 " | Enemies: " + waveManager.ActiveEnemyCount);
             GUI.enabled = !waveManager.IsWaveActive &&
                           waveManager.CurrentWave < waveManager.TotalWaves &&
                           (gameManager == null || (!gameManager.IsGameOver && !gameManager.IsVictory));
-            if (GUI.Button(new Rect(12, 216, 130, 30), "Start Next Wave"))
+            if (GUI.Button(new Rect(12, 372, 140, 30), "Start Next Wave"))
                 waveManager.StartNextWave();
             GUI.enabled = true;
         }
 
         if (heroSpawner != null && SaveSystem.Instance != null)
         {
-            GUI.Label(new Rect(12, 252, 260, 22), "Select Hero:");
-            if (GUI.Button(new Rect(12, 276, 126, 28), "Commando"))
+            GUI.Label(new Rect(12, 406, 280, 22), "Select Hero:");
+            if (GUI.Button(new Rect(12, 430, 136, 28), "Commando"))
             {
                 SaveSystem.Instance.CurrentData.selectedHeroId = "Commando";
                 SaveSystem.Instance.SaveGame();
                 heroSpawner.SpawnSelectedHero();
             }
 
-            if (GUI.Button(new Rect(144, 276, 126, 28), "Sniper"))
+            if (GUI.Button(new Rect(152, 430, 136, 28), "Sniper"))
             {
                 SaveSystem.Instance.CurrentData.selectedHeroId = "Sniper";
                 SaveSystem.Instance.SaveGame();
@@ -91,7 +100,7 @@ public class DIFINDERQuickControls : MonoBehaviour
             SaveSystem.Instance.CurrentData != null)
         {
             int points = SaveSystem.Instance.CurrentData.researchPoints;
-            GUI.Label(new Rect(12, 312, 260, 22), "Research Points: " + points);
+            GUI.Label(new Rect(12, 462, 280, 22), "Research Points: " + points);
 
             ResearchType[] researchTypes =
             {
@@ -122,11 +131,11 @@ public class DIFINDERQuickControls : MonoBehaviour
 
                 GUI.enabled = canUpgrade;
                 string buttonText = label + " " + level + "/5";
-                if (GUI.Button(new Rect(12 + col * 132, 338 + row * 28, 126, 24), buttonText))
+                if (GUI.Button(new Rect(12 + col * 142, 486 + row * 28, 136, 24), buttonText))
                     researchManager.TryUpgradeResearch(type);
                 GUI.enabled = true;
 
-                GUI.Label(new Rect(12 + col * 132, 362 + row * 28, 126, 18),
+                GUI.Label(new Rect(12 + col * 142, 510 + row * 28, 136, 18),
                     canUpgrade ? "Cost: " + cost : (level >= 5 ? "MAX" : "Need points"));
             }
         }
