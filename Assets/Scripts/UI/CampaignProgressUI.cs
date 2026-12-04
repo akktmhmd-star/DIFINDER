@@ -41,9 +41,14 @@ public class CampaignProgressUI : MonoBehaviour
                 CampaignStoryChoice choice = choices[i];
                 if (choice == null) continue;
                 bool completed = save.HasCampaignFlag(choice.id);
+                bool available = campaign.CurrentMission != null && campaign.CurrentMission.index >= choice.missionIndex;
                 GUILayout.BeginVertical("box");
                 GUILayout.Label(choice.prompt);
-                if (completed)
+                if (!available)
+                {
+                    GUILayout.Label("Unlocks at mission " + choice.missionIndex);
+                }
+                else if (completed)
                 {
                     GUILayout.Label("Decision saved");
                 }
@@ -68,13 +73,14 @@ public class CampaignProgressUI : MonoBehaviour
                 CampaignOptionalOperation operation = operations[i];
                 if (operation == null) continue;
                 bool completed = data.completedOperations != null && data.completedOperations.Contains(operation.id);
+                bool available = campaign.CurrentMission != null && campaign.CurrentMission.index >= operation.missionIndex;
                 GUILayout.BeginHorizontal("box");
                 GUILayout.BeginVertical();
                 GUILayout.Label(operation.title);
                 GUILayout.Label(operation.rewardDescription);
                 GUILayout.EndVertical();
-                GUI.enabled = !completed;
-                if (GUILayout.Button(completed ? "Done" : "Complete", GUILayout.Width(76f)))
+                GUI.enabled = available && !completed;
+                if (GUILayout.Button(completed ? "Done" : (available ? "Complete" : "Locked"), GUILayout.Width(76f)))
                     campaign.CompleteOptionalOperation(operation.id);
                 GUI.enabled = true;
                 GUILayout.EndHorizontal();
