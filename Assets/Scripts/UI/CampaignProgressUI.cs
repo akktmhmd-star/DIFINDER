@@ -32,66 +32,51 @@ public class CampaignProgressUI : MonoBehaviour
         GUILayout.Label("Archive Knowledge: " + data.archiveKnowledge + "/100");
         GUILayout.Space(8f);
         GUILayout.Label("STORY DECISIONS");
-
-        CampaignStoryChoice[] choices = campaign.storyChoices;
-        if (choices != null)
+        // The current playable catalog still contains five prototype entries.
+        // Do not expose future chapter decisions until their actual mission scenes exist.
+        if (campaign.missions == null || campaign.missions.Length < 18)
         {
-            for (int i = 0; i < choices.Length; i++)
+            GUILayout.Label("Story choices unlock when the full 18-mission campaign is connected.");
+        }
+        else
+        {
+            CampaignStoryChoice[] choices = campaign.storyChoices;
+            if (choices != null)
             {
-                CampaignStoryChoice choice = choices[i];
-                if (choice == null) continue;
-                bool completed = save.HasCampaignFlag(choice.id);
-                bool available = campaign.CurrentMission != null && campaign.CurrentMission.index >= choice.missionIndex;
-                GUILayout.BeginVertical("box");
-                GUILayout.Label(choice.prompt);
-                if (!available)
+                for (int i = 0; i < choices.Length; i++)
                 {
-                    GUILayout.Label("Unlocks at mission " + choice.missionIndex);
+                    CampaignStoryChoice choice = choices[i];
+                    if (choice == null || campaign.CurrentMission == null ||
+                        campaign.CurrentMission.index != choice.missionIndex) continue;
+                    bool completed = save.HasCampaignFlag(choice.id);
+                    GUILayout.BeginVertical("box");
+                    GUILayout.Label(choice.prompt);
+                    if (completed) GUILayout.Label("Decision saved");
+                    else
+                    {
+                        if (GUILayout.Button(choice.optionA)) campaign.ApplyStoryChoice(choice.id, true);
+                        if (GUILayout.Button(choice.optionB)) campaign.ApplyStoryChoice(choice.id, false);
+                    }
+                    GUILayout.EndVertical();
                 }
-                else if (completed)
-                {
-                    GUILayout.Label("Decision saved");
-                }
-                else
-                {
-                    if (GUILayout.Button(choice.optionA))
-                        campaign.ApplyStoryChoice(choice.id, true);
-                    if (GUILayout.Button(choice.optionB))
-                        campaign.ApplyStoryChoice(choice.id, false);
-                }
-                GUILayout.EndVertical();
             }
         }
 
         GUILayout.Space(8f);
         GUILayout.Label("OPTIONAL OPERATIONS");
-        CampaignOptionalOperation[] operations = campaign.optionalOperations;
-        if (operations != null)
-        {
-            for (int i = 0; i < operations.Length; i++)
-            {
-                CampaignOptionalOperation operation = operations[i];
-                if (operation == null) continue;
-                bool completed = data.completedOperations != null && data.completedOperations.Contains(operation.id);
-                bool available = campaign.CurrentMission != null && campaign.CurrentMission.index >= operation.missionIndex;
-                GUILayout.BeginHorizontal("box");
-                GUILayout.BeginVertical();
-                GUILayout.Label(operation.title);
-                GUILayout.Label(operation.rewardDescription);
-                GUILayout.EndVertical();
-                GUI.enabled = available && !completed;
-                if (GUILayout.Button(completed ? "Done" : (available ? "Complete" : "Locked"), GUILayout.Width(76f)))
-                    campaign.CompleteOptionalOperation(operation.id);
-                GUI.enabled = true;
-                GUILayout.EndHorizontal();
-            }
-        }
-
+        GUILayout.Label("Side operations are listed in the campaign bible; playable operation scenes are not connected yet.");
         GUILayout.Space(8f);
-        GUILayout.Label("Suggested ending: " + campaign.GetRecommendedEnding());
-        if (GUILayout.Button("Select Distributed Hearth") && campaign.SelectEnding("distributed_hearth")) { }
-        if (GUILayout.Button("Select Guided Beacon") && campaign.SelectEnding("guided_beacon")) { }
-        if (GUILayout.Button("Select Silent Horizon") && campaign.SelectEnding("silent_horizon")) { }
+        if (campaign.CurrentMission != null && campaign.CurrentMission.index >= 18)
+        {
+            GUILayout.Label("Suggested ending: " + campaign.GetRecommendedEnding());
+            if (GUILayout.Button("Select Distributed Hearth")) campaign.SelectEnding("distributed_hearth");
+            if (GUILayout.Button("Select Guided Beacon")) campaign.SelectEnding("guided_beacon");
+            if (GUILayout.Button("Select Silent Horizon")) campaign.SelectEnding("silent_horizon");
+        }
+        else
+        {
+            GUILayout.Label("Final network protocols unlock at the campaign finale.");
+        }
         GUILayout.Label("Selected ending: " + (string.IsNullOrEmpty(data.selectedEnding) ? "Not selected" : data.selectedEnding));
 
         GUILayout.EndScrollView();
