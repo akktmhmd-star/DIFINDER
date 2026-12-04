@@ -542,8 +542,24 @@ public static class DIFINDERProjectBootstrap
         levelSerialized.FindProperty("currentLevelIndex").intValue = 1;
         levelSerialized.FindProperty("directionalLight").objectReferenceValue = directionalLight;
         SerializedProperty levelEntries = levelSerialized.FindProperty("levels");
-        string[] campaignTitles = { "Broken Perimeter", "Red Dust Convoy", "Whiteout Protocol", "The Shattered Moon", "Beacon Reborn" };
-        EnvironmentTheme[] campaignThemes = { EnvironmentTheme.Forest, EnvironmentTheme.Desert, EnvironmentTheme.SnowBase, EnvironmentTheme.AlienPlanet, EnvironmentTheme.AlienPlanet };
+        string[] campaignTitles =
+        {
+            "Broken Perimeter", "The Lost Survey Team", "Ashes at Orchard Nine",
+            "Red Dust Convoy", "Water for Kharon", "The Refinery Choice",
+            "Whiteout Protocol", "No One Left in the Snow", "The Old Security Oath",
+            "Nima's Route", "The Quiet Choir", "The Last Song", "Sera's Ledger",
+            "The Shattered Moon", "A Crown of Echoes", "The Last Evacuation",
+            "Beacon Reborn", "The Signal Beyond"
+        };
+        EnvironmentTheme[] campaignThemes =
+        {
+            EnvironmentTheme.Forest, EnvironmentTheme.Forest, EnvironmentTheme.Forest,
+            EnvironmentTheme.Desert, EnvironmentTheme.Desert, EnvironmentTheme.Desert,
+            EnvironmentTheme.SnowBase, EnvironmentTheme.SnowBase, EnvironmentTheme.SnowBase,
+            EnvironmentTheme.Desert, EnvironmentTheme.AlienPlanet, EnvironmentTheme.AlienPlanet,
+            EnvironmentTheme.AlienPlanet, EnvironmentTheme.AlienPlanet, EnvironmentTheme.AlienPlanet,
+            EnvironmentTheme.Forest, EnvironmentTheme.AlienPlanet, EnvironmentTheme.AlienPlanet
+        };
         levelEntries.arraySize = campaignTitles.Length;
         for (int levelIndex = 0; levelIndex < campaignTitles.Length; levelIndex++)
         {
@@ -552,9 +568,9 @@ public static class DIFINDERProjectBootstrap
             entry.FindPropertyRelative("levelTitle").stringValue = campaignTitles[levelIndex];
             entry.FindPropertyRelative("sceneName").stringValue = "DIFINDER_Arena";
             entry.FindPropertyRelative("theme").enumValueIndex = (int)campaignThemes[levelIndex];
-            entry.FindPropertyRelative("startingGold").intValue = 500 + (levelIndex * 75);
-            entry.FindPropertyRelative("startingBaseHealth").intValue = 20 + (levelIndex * 2);
-            entry.FindPropertyRelative("researchPointsReward").intValue = levelIndex + 1;
+            entry.FindPropertyRelative("startingGold").intValue = 500 + (levelIndex * 35);
+            entry.FindPropertyRelative("startingBaseHealth").intValue = 20 + Mathf.Min(10, levelIndex / 2);
+            entry.FindPropertyRelative("researchPointsReward").intValue = 1 + (levelIndex / 3);
         }
         levelSerialized.ApplyModifiedPropertiesWithoutUndo();
 
