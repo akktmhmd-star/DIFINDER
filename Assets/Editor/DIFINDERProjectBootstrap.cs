@@ -369,18 +369,18 @@ public static class DIFINDERProjectBootstrap
             tower.damage = i == 0 ? 18 : (i == 1 ? 10 : (i == 2 ? 45 : 8));
             tower.fireRate = i == 0 ? 2.5f : (i == 1 ? 1.2f : (i == 2 ? 0.7f : 4f));
 
-            GameObject pivot = new GameObject("TurretPivot");
-            pivot.transform.SetParent(towerObject.transform, false);
-            pivot.transform.localPosition = new Vector3(0f, 0.8f, 0f);
-            GameObject firePoint = new GameObject("FirePoint");
-            firePoint.transform.SetParent(pivot.transform, false);
-            firePoint.transform.localPosition = new Vector3(0f, 0.1f, 0.65f);
+            Transform pivotTransform = towerObject.transform.Find("TurretPivot");
+            if (pivotTransform == null)
+                throw new BuildFailedException("DIFINDER tower visual rig is missing TurretPivot: " + names[i]);
+            Transform firePointTransform = pivotTransform.Find("FirePoint");
+            if (firePointTransform == null)
+                throw new BuildFailedException("DIFINDER tower visual rig is missing FirePoint: " + names[i]);
 
             if (i == 0)
             {
                 MachineGunTower gun = towerObject.AddComponent<MachineGunTower>();
-                gun.turretPivot = pivot.transform;
-                gun.firePoint = firePoint.transform;
+                gun.turretPivot = pivotTransform;
+                gun.firePoint = firePointTransform;
                 gun.bulletPrefab = bulletPrefab;
             }
             else if (i == 1)
@@ -391,15 +391,15 @@ public static class DIFINDERProjectBootstrap
             else if (i == 2)
             {
                 RocketTower rocket = towerObject.AddComponent<RocketTower>();
-                rocket.turretPivot = pivot.transform;
-                rocket.launchPoint = firePoint.transform;
+                rocket.turretPivot = pivotTransform;
+                rocket.launchPoint = firePointTransform;
                 rocket.rocketPrefab = rocketPrefab;
             }
             else
             {
                 LaserTower laser = towerObject.AddComponent<LaserTower>();
-                laser.turretPivot = pivot.transform;
-                laser.firePoint = firePoint.transform;
+                laser.turretPivot = pivotTransform;
+                laser.firePoint = firePointTransform;
                 LineRenderer line = towerObject.AddComponent<LineRenderer>();
                 line.positionCount = 2;
                 line.enabled = false;
