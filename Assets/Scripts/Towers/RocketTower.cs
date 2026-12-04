@@ -12,7 +12,7 @@ public class RocketTower : MonoBehaviour
     public Transform turretPivot;
     public Transform launchPoint;
     public float rotationSpeed = 8f;
-    public ParticleSystem launchFlash;
+    public Component launchFlash;
 
     private Tower tower;
     private float fireTimer;
@@ -63,7 +63,7 @@ public class RocketTower : MonoBehaviour
 
         if (launchFlash != null)
         {
-            launchFlash.Play();
+            launchFlash.SendMessage("Play", SendMessageOptions.DontRequireReceiver);
         }
 
         Vector3 spawnPos = launchPoint != null
@@ -106,9 +106,9 @@ public class RocketTower : MonoBehaviour
         for (int i = 0; i < hits.Length; i++)
         {
             Collider hit = hits[i];
-            if (hit == null || !hit.CompareTag("Enemy")) continue;
+            if (hit == null) continue;
 
-            EnemyHealth enemy = hit.GetComponent<EnemyHealth>();
+            EnemyHealth enemy = hit.GetComponentInParent<EnemyHealth>();
             if (enemy == null || enemy.IsDead || !enemy.gameObject.activeInHierarchy) continue;
 
             float dist = Vector3.Distance(transform.position, enemy.transform.position);

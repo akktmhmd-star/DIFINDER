@@ -8,6 +8,9 @@ public class ResearchProgressEntry
 {
     public ResearchType researchType;
     public int level;
+
+    // Legacy field retained only to migrate saves written by the previous string-ID schema.
+    public string id;
 }
 
 [Serializable]
@@ -15,6 +18,10 @@ public class PlayerSaveData
 {
     public string selectedHeroId = "Commando";
     public int highestUnlockedLevel = 1;
+
+    // Legacy fields from the earlier save format.
+    public string selectedHero;
+    public int unlockedLevelIndex;
     public int researchPoints = 0;
     public List<string> completedLevels = new List<string>();
     public List<ResearchProgressEntry> researchLevels = new List<ResearchProgressEntry>();
@@ -43,12 +50,18 @@ public class SaveSystem : MonoBehaviour
         LoadGame();
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
     public void SaveGame()
     {
         if (CurrentData == null)
-        {
             CurrentData = new PlayerSaveData();
-        }
+
+        Sanitize(CurrentData);
 
         try
         {
@@ -57,7 +70,7 @@ public class SaveSystem : MonoBehaviour
         }
         catch (Exception ex)
         {
-            Debug.LogWarning($"Failed to save game data: {ex.Message}");
+            Debug.LogWarning($"Failed to save game data: {ex.Message}", this);
         }
     }
 
@@ -74,33 +87,115 @@ public class SaveSystem : MonoBehaviour
         {
             string json = File.ReadAllText(SaveFilePath);
             PlayerSaveData loaded = JsonUtility.FromJson<PlayerSaveData>(json);
-
-            if (loaded == null)
-            {
-                CurrentData = new PlayerSaveData();
-            }
-            else
-            {
-                if (loaded.completedLevels == null)
-                    loaded.completedLevels = new List<string>();
-
-                if (loaded.researchLevels == null)
-                    loaded.researchLevels = new List<ResearchProgressEntry>();
-
-                if (loaded.highestUnlockedLevel < 1)
-                    loaded.highestUnlockedLevel = 1;
-
-                if (string.IsNullOrEmpty(loaded.selectedHeroId))
-                    loaded.selectedHeroId = "Commando";
-
-                CurrentData = loaded;
-            }
+            CurrentData = loaded ?? new PlayerSaveData();
+            Sanitize(CurrentData);
         }
         catch (Exception ex)
         {
-            Debug.LogWarning($"Failed to load save data, resetting to default: {ex.Message}");
+            Debug.LogWarning($"Failed to load save data, resetting to default: {ex.Message}", this);
             CurrentData = new PlayerSaveData();
         }
+    }
+
+    private static void Sanitize(PlayerSaveData data)
+    {
+        if (data.completedLevels == null)
+            data.completedLevels = new List<string>();
+
+        if (data.researchLevels == null)
+            data.researchLevels = new List<ResearchProgressEntry>();
+
+        // Migrate the previous zero-based unlock index and selected-hero field.
+        if (data.unlockedLevelIndex > 0)
+            data.highestUnlockedLevel = (int)Math.Min(int.MaxValue, Math.Max(data.highestUnlockedLevel, (long)data.unlockedLevelIndex + 1L));
+
+        data.highestUnlockedLevel = Mathf.Max(1, data.highestUnlockedLevel);
+        data.researchPoints = Mathf.Max(0, data.researchPoints);
+
+        if (data.selectedHero == "Sniper")
+            data.selectedHeroId = "Sniper";
+        else if (data.selectedHero == "Commando" && string.IsNullOrWhiteSpace(data.selectedHeroId))
+            data.selectedHeroId = "Commando";
+
+        if (data.selectedHeroId != "Commando" && data.selectedHeroId != "Sniper")
+            data.selectedHeroId = "Commando";
+
+        data.selectedHero = null;
+        data.unlockedLevelIndex = 0;
+
+        data.completedLevels.RemoveAll(string.IsNullOrWhiteSpace);
+
+        for (int i = data.researchLevels.Count - 1; i >= 0; i--)
+        {
+            ResearchProgressEntry entry = data.researchLevels[i];
+            if (entry == null)
+            {
+                data.researchLevels.RemoveAt(i);
+                continue;
+            }
+
+            entry.level = Mathf.Max(0, entry.level);
+
+            if (!string.IsNullOrWhiteSpace(entry.id))
+            {
+                if (!Enum.TryParse(entry.id, true, out ResearchType legacyType) ||
+                    !Enum.IsDefined(typeof(ResearchType), legacyType))
+                {
+                    data.researchLevels.RemoveAt(i);
+                    continue;
+                }
+
+                entry.researchType = legacyType;
+                entry.id = null;
+            }
+
+            // Keep one entry per research type; the earliest valid entry wins.
+            for (int j = 0; j < i; j++)
+            {
+                if (data.researchLevels[j] != null &&
+                    data.researchLevels[j].researchType == entry.researchType)
+                {
+                    data.researchLevels.RemoveAt(i);
+                    break;
+                }
+            }
+        }
+    }
+
+    public void CompleteLevel(string levelId, int nextUnlockedLevel, int researchPointReward)
+    {
+        if (string.IsNullOrWhiteSpace(levelId))
+            return;
+
+        if (CurrentData == null)
+            CurrentData = new PlayerSaveData();
+
+        if (CurrentData.completedLevels == null)
+            CurrentData.completedLevels = new List<string>();
+
+        // A repeated victory callback or scene reload must not grant the reward twice.
+        if (CurrentData.completedLevels.Contains(levelId))
+            return;
+
+        CurrentData.completedLevels.Add(levelId);
+        CurrentData.highestUnlockedLevel = Mathf.Max(
+            CurrentData.highestUnlockedLevel,
+            Mathf.Max(1, nextUnlockedLevel));
+        CurrentData.researchPoints = (int)Math.Min(
+            int.MaxValue,
+            (long)Mathf.Max(0, CurrentData.researchPoints) + Mathf.Max(0, researchPointReward));
+        SaveGame();
+    }
+
+    public void UnlockLevelIndex(int levelIndex)
+    {
+        if (CurrentData == null)
+            CurrentData = new PlayerSaveData();
+
+        CurrentData.highestUnlockedLevel = Mathf.Max(
+            CurrentData.highestUnlockedLevel,
+            Mathf.Max(1, levelIndex));
+        SaveGame();
     }
 
     public void ResetSaveData()
@@ -116,10 +211,9 @@ public class SaveSystem : MonoBehaviour
 
         for (int i = 0; i < CurrentData.researchLevels.Count; i++)
         {
-            if (CurrentData.researchLevels[i].researchType == type)
-            {
-                return Mathf.Max(0, CurrentData.researchLevels[i].level);
-            }
+            ResearchProgressEntry entry = CurrentData.researchLevels[i];
+            if (entry != null && entry.researchType == type)
+                return Mathf.Max(0, entry.level);
         }
 
         return 0;
@@ -137,9 +231,10 @@ public class SaveSystem : MonoBehaviour
 
         for (int i = 0; i < CurrentData.researchLevels.Count; i++)
         {
-            if (CurrentData.researchLevels[i].researchType == type)
+            ResearchProgressEntry entry = CurrentData.researchLevels[i];
+            if (entry != null && entry.researchType == type)
             {
-                CurrentData.researchLevels[i].level = clampedLevel;
+                entry.level = clampedLevel;
                 SaveGame();
                 return;
             }

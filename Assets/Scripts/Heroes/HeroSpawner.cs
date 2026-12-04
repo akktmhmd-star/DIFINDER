@@ -37,6 +37,12 @@ public class HeroSpawner : MonoBehaviour
         SpawnSelectedHero();
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
     private void Update()
     {
         if (SpawnedHero == null) return;
@@ -166,6 +172,13 @@ public class HeroSpawner : MonoBehaviour
 
     private bool IsPointerOverUI()
     {
+        if (DIFINDERQuickControls.IsPointerOverControls(Input.mousePosition)) return true;
+        for (int i = 0; i < Input.touchCount; i++)
+        {
+            if (DIFINDERQuickControls.IsPointerOverControls(Input.GetTouch(i).position))
+                return true;
+        }
+
         if (EventSystem.current == null) return false;
         if (EventSystem.current.IsPointerOverGameObject()) return true;
 

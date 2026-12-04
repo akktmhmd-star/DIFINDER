@@ -22,6 +22,12 @@ public class BuildManager : MonoBehaviour
         Instance = this;
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
     public void SelectTowerPrefab(GameObject towerPrefab)
     {
         selectedTowerPrefab = towerPrefab;

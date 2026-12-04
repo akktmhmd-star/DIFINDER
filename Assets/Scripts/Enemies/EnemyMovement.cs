@@ -4,16 +4,14 @@ using UnityEngine;
 public class EnemyMovement : MonoBehaviour, IPoolable
 {
     [Header("Movement")]
-    public float moveSpeed = 3f;
-    public float waypointReachThreshold = 0.15f;
-    public float rotationSpeed = 10f;
+    [Min(0f)] public float moveSpeed = 3f;
+    [Min(0f)] public float waypointReachThreshold = 0.15f;
+    [Min(0f)] public float rotationSpeed = 10f;
 
     private Transform[] waypoints;
-    private int currentWaypointIndex = 0;
-
-    private float slowTimer = 0f;
-    private float currentSlowFactor = 0f;
-
+    private int currentWaypointIndex;
+    private float slowTimer;
+    private float currentSlowFactor;
     private EnemyHealth enemyHealth;
 
     private void Awake()
@@ -26,6 +24,8 @@ public class EnemyMovement : MonoBehaviour, IPoolable
         currentWaypointIndex = 0;
         slowTimer = 0f;
         currentSlowFactor = 0f;
+        if (enemyHealth == null)
+            enemyHealth = GetComponent<EnemyHealth>();
     }
 
     public void OnDespawned()
@@ -42,11 +42,13 @@ public class EnemyMovement : MonoBehaviour, IPoolable
 
     public void ApplySlow(float slowPercent, float duration)
     {
+        if (duration <= 0f)
+            return;
+
         float clampedSlow = Mathf.Clamp(slowPercent, 0f, 0.85f);
         if (clampedSlow >= currentSlowFactor || slowTimer <= 0f)
-        {
             currentSlowFactor = clampedSlow;
-        }
+
         slowTimer = Mathf.Max(slowTimer, duration);
     }
 
@@ -59,16 +61,17 @@ public class EnemyMovement : MonoBehaviour, IPoolable
             return waypoints.Length * 1000f;
 
         Transform target = waypoints[currentWaypointIndex];
-        float distToTarget = target != null ? Vector3.Distance(transform.position, target.position) : 0f;
-        return (currentWaypointIndex * 1000f) - distToTarget;
+        if (target == null)
+            return currentWaypointIndex * 1000f;
+
+        float distance = Vector3.Distance(transform.position, target.position);
+        return (currentWaypointIndex * 1000f) - distance;
     }
 
     private void Update()
     {
-        if (enemyHealth != null && enemyHealth.IsDead)
-            return;
-
-        if (waypoints == null || waypoints.Length == 0)
+        if ((enemyHealth != null && enemyHealth.IsDead) ||
+            waypoints == null || waypoints.Length == 0)
             return;
 
         if (slowTimer > 0f)
@@ -94,48 +97,47 @@ public class EnemyMovement : MonoBehaviour, IPoolable
             return;
         }
 
-        float effectiveSpeed = moveSpeed * (1f - currentSlowFactor);
-        Vector3 toTarget = target.position - transform.position;
+        float effectiveSpeed = Mathf.Max(0f, moveSpeed) * (1f - currentSlowFactor);
         float distanceThisFrame = effectiveSpeed * Time.deltaTime;
+        Vector3 toTarget = target.position - transform.position;
+        float distanceSquared = toTarget.sqrMagnitude;
+        float reachDistance = Mathf.Max(0f, waypointReachThreshold);
+        float reachDistanceSquared = reachDistance * reachDistance;
 
-        if (toTarget.magnitude <= waypointReachThreshold || toTarget.magnitude <= distanceThisFrame)
+        if (distanceSquared <= reachDistanceSquared ||
+            distanceSquared <= distanceThisFrame * distanceThisFrame)
         {
             transform.position = target.position;
             currentWaypointIndex++;
             return;
         }
 
-        Vector3 dir = toTarget.normalized;
-        transform.position += dir * distanceThisFrame;
+        Vector3 direction = toTarget / Mathf.Sqrt(distanceSquared);
+        transform.position += direction * distanceThisFrame;
 
-        Vector3 flatDir = new Vector3(dir.x, 0f, dir.z);
-        if (flatDir.sqrMagnitude > 0.0001f)
+        Vector3 flatDirection = new Vector3(direction.x, 0f, direction.z);
+        if (flatDirection.sqrMagnitude > 0.0001f)
         {
-            Quaternion lookRot = Quaternion.LookRotation(flatDir);
-            transform.rotation = Quaternion.Slerp(transform.rotation, lookRot, rotationSpeed * Time.deltaTime);
+            Quaternion lookRotation = Quaternion.LookRotation(flatDirection);
+            transform.rotation = Quaternion.Slerp(
+                transform.rotation,
+                lookRotation,
+                Mathf.Max(0f, rotationSpeed) * Time.deltaTime);
         }
     }
 
     private void ReachBase()
     {
-        int dmg = enemyHealth != null ? enemyHealth.baseDamageOnReach : 1;
+        int damage = enemyHealth != null ? enemyHealth.baseDamageOnReach : 1;
 
         if (GameManager.Instance != null)
-        {
-            GameManager.Instance.DamageBase(dmg);
-        }
+            GameManager.Instance.DamageBase(damage);
 
         if (enemyHealth != null)
-        {
             enemyHealth.Die(grantGold: false);
-        }
         else if (ObjectPool.Instance != null)
-        {
             ObjectPool.Instance.Despawn(gameObject);
-        }
         else
-        {
             Destroy(gameObject);
-        }
     }
 }

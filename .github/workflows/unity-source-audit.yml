@@ -1,0 +1,34 @@
+name: Unity source audit
+
+on:
+  push:
+    branches:
+      - main
+      - work/guardian3d-stabilization
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unity-source-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-audit:
+    name: Check C# source and Unity project readiness
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Detect duplicate C# types and report Unity project readiness
+        run: python tools/validate_unity_repo.py

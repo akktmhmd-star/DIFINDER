@@ -11,7 +11,7 @@ public class IceTower : MonoBehaviour
 
     [Header("Optional Frost Pulse")]
     public float pulseInterval = 1.0f;
-    public ParticleSystem frostPulseVfx;
+    public Component frostPulseVfx;
 
     private Tower tower;
     private float pulseTimer;
@@ -56,14 +56,14 @@ public class IceTower : MonoBehaviour
         for (int i = 0; i < hits.Length; i++)
         {
             Collider hit = hits[i];
-            if (hit == null || !hit.CompareTag("Enemy")) continue;
+            if (hit == null) continue;
 
-            EnemyHealth health = hit.GetComponent<EnemyHealth>();
+            EnemyHealth health = hit.GetComponentInParent<EnemyHealth>();
             if (health == null || health.IsDead || !health.gameObject.activeInHierarchy) continue;
 
             hitAnyEnemy = true;
 
-            EnemyMovement movement = hit.GetComponent<EnemyMovement>();
+            EnemyMovement movement = health.GetComponent<EnemyMovement>();
             if (movement != null)
             {
                 movement.ApplySlow(slowFactor, slowDuration);
@@ -77,7 +77,7 @@ public class IceTower : MonoBehaviour
 
         if (hitAnyEnemy && frostPulseVfx != null)
         {
-            frostPulseVfx.Play();
+            frostPulseVfx.SendMessage("Play", SendMessageOptions.DontRequireReceiver);
         }
     }
 

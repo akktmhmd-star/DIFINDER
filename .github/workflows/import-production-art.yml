@@ -1,0 +1,78 @@
+name: Import DIFINDER production art
+
+on:
+  push:
+    branches:
+      - work/guardian3d-stabilization
+    paths:
+      - .github/workflows/import-production-art.yml
+      - tools/import-difinder-art.ps1
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Target branch for the imported Unity assets"
+        required: true
+        default: "work/guardian3d-stabilization"
+        type: string
+      skip_animations:
+        description: "Skip the CC0 humanoid animation pack"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: difinder-art-import-${{ inputs.branch || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  import-art:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      TARGET_BRANCH: ${{ inputs.branch || github.ref_name }}
+    steps:
+      - name: Checkout target branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TARGET_BRANCH }}
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify Unity project and importer
+        shell: pwsh
+        run: |
+          if (!(Test-Path "ProjectSettings/ProjectVersion.txt")) { throw "Unity project root not found." }
+          if (!(Test-Path "tools/import-difinder-art.ps1")) { throw "Pinned art importer is missing." }
+
+      - name: Download, verify and import CC0 art packs
+        shell: pwsh
+        run: |
+          $scriptArgs = @("-ExecutionPolicy", "Bypass", "-File", "tools/import-difinder-art.ps1")
+          if ("${{ inputs.skip_animations }}" -eq "true") { $scriptArgs += "-SkipAnimations" }
+          & pwsh @scriptArgs
+          if ($LASTEXITCODE -ne 0) { throw "Art import failed with exit code $LASTEXITCODE" }
+
+      - name: Validate imported asset payload
+        shell: pwsh
+        run: |
+          $models = @(Get-ChildItem "Assets/Art/ThirdParty" -Recurse -File -Include *.fbx,*.obj,*.gltf,*.glb)
+          if ($models.Count -lt 10) { throw "Expected at least 10 imported 3D source models; found $($models.Count)." }
+          if (!(Test-Path "THIRD_PARTY_ASSET_IMPORT_REPORT.md")) { throw "Import report was not generated." }
+          "Imported model files: $($models.Count)" | Tee-Object -FilePath "$env:GITHUB_STEP_SUMMARY" -Append
+
+      - name: Commit imported assets to target branch
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Assets/Art/ThirdParty THIRD_PARTY_ASSET_IMPORT_REPORT.md
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) {
+            "No new asset changes to commit." | Tee-Object -FilePath "$env:GITHUB_STEP_SUMMARY" -Append
+          } else {
+            git commit -m "Import SHA-verified CC0 production art assets"
+            git push origin "HEAD:$env:TARGET_BRANCH"
+          }

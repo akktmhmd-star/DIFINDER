@@ -13,6 +13,9 @@ public class BuildNode : MonoBehaviour
 
     private void OnMouseDown()
     {
+        if (DIFINDERQuickControls.IsPointerOverControls(Input.mousePosition))
+            return;
+
         if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
             return;
 

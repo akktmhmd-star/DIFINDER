@@ -4,9 +4,10 @@ using UnityEngine;
 public class EnemyHealth : MonoBehaviour, IPoolable
 {
     [Header("Health & Rewards")]
-    public int maxHealth = 100;
-    public int goldReward = 10;
-    public int baseDamageOnReach = 1;
+    [Min(1)] public int maxHealth = 100;
+    [Min(0)] public int goldReward = 10;
+    [Min(0)] public int energyReward = 5;
+    [Min(1)] public int baseDamageOnReach = 1;
 
     public int CurrentHealth { get; private set; }
     public bool IsDead { get; private set; }
@@ -32,16 +33,12 @@ public class EnemyHealth : MonoBehaviour, IPoolable
     public void ResetHealth(int? overrideMaxHealth = null, int? overrideGoldReward = null)
     {
         if (overrideMaxHealth.HasValue && overrideMaxHealth.Value > 0)
-        {
             maxHealth = overrideMaxHealth.Value;
-        }
 
         if (overrideGoldReward.HasValue && overrideGoldReward.Value >= 0)
-        {
             goldReward = overrideGoldReward.Value;
-        }
 
-        CurrentHealth = maxHealth;
+        CurrentHealth = Mathf.Max(1, maxHealth);
         IsDead = false;
         OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
     }
@@ -53,10 +50,8 @@ public class EnemyHealth : MonoBehaviour, IPoolable
         CurrentHealth = Mathf.Max(0, CurrentHealth - amount);
         OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
 
-        if (CurrentHealth <= 0)
-        {
+        if (CurrentHealth == 0)
             Die(grantGold: true);
-        }
     }
 
     public void Die(bool grantGold)
@@ -64,20 +59,17 @@ public class EnemyHealth : MonoBehaviour, IPoolable
         if (IsDead) return;
         IsDead = true;
 
-        if (grantGold && goldReward > 0 && GameManager.Instance != null)
+        if (grantGold && GameManager.Instance != null)
         {
             GameManager.Instance.AddGold(goldReward);
+            GameManager.Instance.AddEnergy(energyReward);
         }
 
         OnEnemyDied?.Invoke(this);
 
         if (ObjectPool.Instance != null)
-        {
             ObjectPool.Instance.Despawn(gameObject);
-        }
         else
-        {
             Destroy(gameObject);
-        }
     }
 }
