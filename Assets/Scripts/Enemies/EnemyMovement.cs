@@ -13,10 +13,12 @@ public class EnemyMovement : MonoBehaviour, IPoolable
     private float slowTimer;
     private float currentSlowFactor;
     private EnemyHealth enemyHealth;
+    private float authoredMoveSpeed;
 
     private void Awake()
     {
         enemyHealth = GetComponent<EnemyHealth>();
+        authoredMoveSpeed = Mathf.Max(0f, moveSpeed);
     }
 
     public void OnSpawned()
@@ -24,6 +26,7 @@ public class EnemyMovement : MonoBehaviour, IPoolable
         currentWaypointIndex = 0;
         slowTimer = 0f;
         currentSlowFactor = 0f;
+        moveSpeed = authoredMoveSpeed;
         if (enemyHealth == null)
             enemyHealth = GetComponent<EnemyHealth>();
     }
@@ -32,6 +35,11 @@ public class EnemyMovement : MonoBehaviour, IPoolable
     {
         slowTimer = 0f;
         currentSlowFactor = 0f;
+    }
+
+    public void ApplySpeedMultiplier(float multiplier)
+    {
+        moveSpeed = authoredMoveSpeed * Mathf.Max(0.1f, multiplier);
     }
 
     public void SetWaypoints(Transform[] routeWaypoints)

@@ -149,6 +149,7 @@ public class GameManager : MonoBehaviour
         if (IsGameOver || IsVictory) return;
 
         IsVictory = true;
+        CampaignDirector.Instance?.ReportMissionComplete();
         Debug.Log("VICTORY");
 
         if (LevelManager.Instance != null)

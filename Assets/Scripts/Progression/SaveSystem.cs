@@ -25,6 +25,15 @@ public class PlayerSaveData
     public int researchPoints = 0;
     public List<string> completedLevels = new List<string>();
     public List<ResearchProgressEntry> researchLevels = new List<ResearchProgressEntry>();
+
+    // Long-form campaign state. Kept in the same version-tolerant JSON save.
+    public int settlementTrust;
+    public int networkStability;
+    public int companionBond;
+    public int archiveKnowledge;
+    public string selectedEnding = "";
+    public List<string> completedOperations = new List<string>();
+    public List<string> campaignFlags = new List<string>();
 }
 
 public class SaveSystem : MonoBehaviour
@@ -104,6 +113,16 @@ public class SaveSystem : MonoBehaviour
 
         if (data.researchLevels == null)
             data.researchLevels = new List<ResearchProgressEntry>();
+        if (data.completedOperations == null)
+            data.completedOperations = new List<string>();
+        if (data.campaignFlags == null)
+            data.campaignFlags = new List<string>();
+        data.settlementTrust = Mathf.Clamp(data.settlementTrust, 0, 100);
+        data.networkStability = Mathf.Clamp(data.networkStability, 0, 100);
+        data.companionBond = Mathf.Clamp(data.companionBond, 0, 100);
+        data.archiveKnowledge = Mathf.Clamp(data.archiveKnowledge, 0, 100);
+        data.completedOperations.RemoveAll(string.IsNullOrWhiteSpace);
+        data.campaignFlags.RemoveAll(string.IsNullOrWhiteSpace);
 
         // Migrate the previous zero-based unlock index and selected-hero field.
         if (data.unlockedLevelIndex > 0)
@@ -201,6 +220,58 @@ public class SaveSystem : MonoBehaviour
     public void ResetSaveData()
     {
         CurrentData = new PlayerSaveData();
+        SaveGame();
+    }
+
+
+    public bool HasCampaignFlag(string flag)
+    {
+        return !string.IsNullOrWhiteSpace(flag) && CurrentData != null &&
+               CurrentData.campaignFlags != null && CurrentData.campaignFlags.Contains(flag);
+    }
+
+    public void ApplyCampaignChoice(string choiceId, int trustDelta, int stabilityDelta,
+        int companionDelta, int archiveDelta)
+    {
+        if (string.IsNullOrWhiteSpace(choiceId) || CurrentData == null)
+            return;
+        if (CurrentData.campaignFlags == null)
+            CurrentData.campaignFlags = new List<string>();
+        if (CurrentData.campaignFlags.Contains(choiceId))
+            return;
+
+        CurrentData.campaignFlags.Add(choiceId);
+        CurrentData.settlementTrust = Mathf.Clamp(CurrentData.settlementTrust + trustDelta, 0, 100);
+        CurrentData.networkStability = Mathf.Clamp(CurrentData.networkStability + stabilityDelta, 0, 100);
+        CurrentData.companionBond = Mathf.Clamp(CurrentData.companionBond + companionDelta, 0, 100);
+        CurrentData.archiveKnowledge = Mathf.Clamp(CurrentData.archiveKnowledge + archiveDelta, 0, 100);
+        SaveGame();
+    }
+
+    public bool CompleteOptionalOperation(string operationId, int researchReward,
+        int trustReward, int archiveReward)
+    {
+        if (string.IsNullOrWhiteSpace(operationId) || CurrentData == null)
+            return false;
+        if (CurrentData.completedOperations == null)
+            CurrentData.completedOperations = new List<string>();
+        if (CurrentData.completedOperations.Contains(operationId))
+            return false;
+
+        CurrentData.completedOperations.Add(operationId);
+        CurrentData.researchPoints = (int)Math.Min(int.MaxValue,
+            (long)Mathf.Max(0, CurrentData.researchPoints) + Mathf.Max(0, researchReward));
+        CurrentData.settlementTrust = Mathf.Clamp(CurrentData.settlementTrust + trustReward, 0, 100);
+        CurrentData.archiveKnowledge = Mathf.Clamp(CurrentData.archiveKnowledge + archiveReward, 0, 100);
+        SaveGame();
+        return true;
+    }
+
+    public void SetCampaignEnding(string endingId)
+    {
+        if (CurrentData == null || string.IsNullOrWhiteSpace(endingId))
+            return;
+        CurrentData.selectedEnding = endingId;
         SaveGame();
     }
 

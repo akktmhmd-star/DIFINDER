@@ -535,21 +535,43 @@ public static class DIFINDERProjectBootstrap
         systems.AddComponent<BuildManager>();
         systems.AddComponent<SaveSystem>();
         systems.AddComponent<ResearchManager>();
+        systems.AddComponent<CampaignDirector>();
 
         LevelManager levelManager = systems.AddComponent<LevelManager>();
         SerializedObject levelSerialized = new SerializedObject(levelManager);
         levelSerialized.FindProperty("currentLevelIndex").intValue = 1;
         levelSerialized.FindProperty("directionalLight").objectReferenceValue = directionalLight;
         SerializedProperty levelEntries = levelSerialized.FindProperty("levels");
-        levelEntries.arraySize = 1;
-        SerializedProperty firstLevel = levelEntries.GetArrayElementAtIndex(0);
-        firstLevel.FindPropertyRelative("levelIndex").intValue = 1;
-        firstLevel.FindPropertyRelative("levelTitle").stringValue = "Forest Outpost";
-        firstLevel.FindPropertyRelative("sceneName").stringValue = "DIFINDER_Arena";
-        firstLevel.FindPropertyRelative("theme").enumValueIndex = (int)EnvironmentTheme.Forest;
-        firstLevel.FindPropertyRelative("startingGold").intValue = 500;
-        firstLevel.FindPropertyRelative("startingBaseHealth").intValue = 20;
-        firstLevel.FindPropertyRelative("researchPointsReward").intValue = 1;
+        string[] campaignTitles =
+        {
+            "Broken Perimeter", "The Lost Survey Team", "Ashes at Orchard Nine",
+            "Red Dust Convoy", "Water for Kharon", "The Refinery Choice",
+            "Whiteout Protocol", "No One Left in the Snow", "The Old Security Oath",
+            "Nima's Route", "The Quiet Choir", "The Last Song", "Sera's Ledger",
+            "The Shattered Moon", "A Crown of Echoes", "The Last Evacuation",
+            "Beacon Reborn", "The Signal Beyond"
+        };
+        EnvironmentTheme[] campaignThemes =
+        {
+            EnvironmentTheme.Forest, EnvironmentTheme.Forest, EnvironmentTheme.Forest,
+            EnvironmentTheme.Desert, EnvironmentTheme.Desert, EnvironmentTheme.Desert,
+            EnvironmentTheme.SnowBase, EnvironmentTheme.SnowBase, EnvironmentTheme.SnowBase,
+            EnvironmentTheme.Desert, EnvironmentTheme.AlienPlanet, EnvironmentTheme.AlienPlanet,
+            EnvironmentTheme.AlienPlanet, EnvironmentTheme.AlienPlanet, EnvironmentTheme.AlienPlanet,
+            EnvironmentTheme.Forest, EnvironmentTheme.AlienPlanet, EnvironmentTheme.AlienPlanet
+        };
+        levelEntries.arraySize = campaignTitles.Length;
+        for (int levelIndex = 0; levelIndex < campaignTitles.Length; levelIndex++)
+        {
+            SerializedProperty entry = levelEntries.GetArrayElementAtIndex(levelIndex);
+            entry.FindPropertyRelative("levelIndex").intValue = levelIndex + 1;
+            entry.FindPropertyRelative("levelTitle").stringValue = campaignTitles[levelIndex];
+            entry.FindPropertyRelative("sceneName").stringValue = "DIFINDER_Arena";
+            entry.FindPropertyRelative("theme").enumValueIndex = (int)campaignThemes[levelIndex];
+            entry.FindPropertyRelative("startingGold").intValue = 500 + (levelIndex * 35);
+            entry.FindPropertyRelative("startingBaseHealth").intValue = 20 + Mathf.Min(10, levelIndex / 2);
+            entry.FindPropertyRelative("researchPointsReward").intValue = 1 + (levelIndex / 3);
+        }
         levelSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         GameObject heroSpawnObject = new GameObject("HeroSpawnPoint");
@@ -604,5 +626,6 @@ public static class DIFINDERProjectBootstrap
     {
         GameObject controls = new GameObject("DIFINDER_QuickControls");
         controls.AddComponent<DIFINDERQuickControls>();
+        controls.AddComponent<CampaignProgressUI>();
     }
 }

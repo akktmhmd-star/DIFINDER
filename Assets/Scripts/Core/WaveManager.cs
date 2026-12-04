@@ -12,6 +12,11 @@ public class WaveManager : MonoBehaviour
         [Min(0)] public int count;
         [Min(0.05f)] public float spawnInterval;
         [Min(0f)] public float delayBeforeGroup;
+        [Min(0.1f)] public float healthMultiplier;
+        [Min(0.1f)] public float speedMultiplier;
+        [Min(0.1f)] public float baseDamageMultiplier;
+        [Min(0f)] public float rewardMultiplier;
+        public string tacticalRole;
     }
 
     [Serializable]
@@ -39,9 +44,37 @@ public class WaveManager : MonoBehaviour
 
     private void Start()
     {
+        BuildMissionWaveSet();
         OnWaveProgressChanged?.Invoke(CurrentWave, TotalWaves, activeEnemies.Count);
+        CampaignDirector.Instance?.ReportWaveProgress(CurrentWave, TotalWaves, activeEnemies.Count);
         if (startFirstWaveAutomatically)
             StartNextWave();
+    }
+
+    public void BeginMission()
+    {
+        if (waveRoutine != null)
+            StopCoroutine(waveRoutine);
+        waveRoutine = null;
+        IsWaveActive = false;
+
+        List<EnemyHealth> previousEnemies = new List<EnemyHealth>(activeEnemies);
+        activeEnemies.Clear();
+        for (int i = 0; i < previousEnemies.Count; i++)
+        {
+            EnemyHealth enemy = previousEnemies[i];
+            if (enemy == null) continue;
+            enemy.OnEnemyDied -= HandleEnemyDied;
+            if (ObjectPool.Instance != null)
+                ObjectPool.Instance.Despawn(enemy.gameObject);
+            else
+                Destroy(enemy.gameObject);
+        }
+
+        CurrentWave = 0;
+        BuildMissionWaveSet();
+        OnWaveProgressChanged?.Invoke(CurrentWave, TotalWaves, activeEnemies.Count);
+        CampaignDirector.Instance?.ReportWaveProgress(CurrentWave, TotalWaves, activeEnemies.Count);
     }
 
     public void StartNextWave()
@@ -60,6 +93,70 @@ public class WaveManager : MonoBehaviour
             StopCoroutine(waveRoutine);
 
         waveRoutine = StartCoroutine(RunWave(waves[CurrentWave]));
+    }
+
+
+    private void BuildMissionWaveSet()
+    {
+        int mission = LevelManager.Instance != null ? Mathf.Clamp(LevelManager.Instance.currentLevelIndex, 1, 18) : 1;
+        GameObject baseEnemy = null;
+        if (waves != null && waves.Count > 0 && waves[0] != null && waves[0].groups != null && waves[0].groups.Count > 0)
+            baseEnemy = waves[0].groups[0].enemyPrefab;
+        if (baseEnemy == null)
+        {
+            Debug.LogError("Campaign waves were not configured: the base enemy prefab is missing.", this);
+            return;
+        }
+
+        // Each campaign chapter has five authored tactical waves. Roles are expressed
+        // through distinct combat stat profiles until dedicated enemy prefabs are bound.
+        string[][] roles =
+        {
+            new[] { "Scout", "Raider", "Bulwark", "Saboteur", "Siege Brute" },
+            new[] { "Tracker", "Pursuer", "Raider", "Flanker", "Tracker Alpha" },
+            new[] { "Raider", "Pump Saboteur", "Bulwark", "Dune Rig", "Dune-Rig Raider" },
+            new[] { "Dune Scout", "Flanker", "Sand Bulwark", "Saboteur", "Convoy Breaker" },
+            new[] { "Scavenger", "Raider", "Reservoir Guard", "Siege", "Reservoir Mauler" },
+            new[] { "Cinder Scout", "Workshop Raider", "Fuel Saboteur", "Bulwark", "Cinder Engine" },
+            new[] { "Frost Scout", "Warden", "Flanker", "Siege", "Frost Warden" },
+            new[] { "Whiteout Stalker", "Snow Raider", "Avalanche Guard", "Flanker", "Whiteout Stalker" },
+            new[] { "Signal Mimic", "Oath Guard", "Saboteur", "Heavy Guard", "Oathbreaker" },
+            new[] { "Canyon Scout", "Convoy Raider", "Flanker", "Route Saboteur", "Canyon Hunter" },
+            new[] { "Choir Wisp", "Archive Raider", "Bulwark", "Resonance Thief", "Choir Breaker" },
+            new[] { "Disruptor", "Choir Wisp", "Flanker", "Signal Leech", "Resonance Warden" },
+            new[] { "Vault Scout", "Sentinel", "Archive Guard", "Saboteur", "Vault Sentinel" },
+            new[] { "Rift Stalker", "Riftling", "Bulwark", "Rift Warden", "Rift Titan" },
+            new[] { "Echo Scout", "False Marshal", "Signal Mimic", "Crown Guard", "Echo Marshal" },
+            new[] { "Capital Raider", "Crown Guard", "Siege", "Evacuation Hunter", "Crown Vanguard" },
+            new[] { "Crown Guard", "Siege", "Saboteur", "Hollow Elite", "The Hollow Crown" },
+            new[] { "First Echo", "Network Wraith", "Crown Remnant", "Core Breaker", "The First Signal" }
+        };
+        int[] counts = { 5 + mission, 7 + mission, 8 + mission, 10 + mission, 1 };
+        float[] health = { 0.8f, 1f, 1.25f, 1.5f, 3.5f };
+        float[] speed = { 1.15f, 1f, 0.82f, 1.1f, 0.72f };
+        float[] damage = { 0.8f, 1f, 1.25f, 1.5f, 3f };
+        float[] reward = { 0.8f, 1f, 1.25f, 1.5f, 5f };
+        waves = new List<WaveData>();
+        for (int i = 0; i < 5; i++)
+        {
+            float chapterScale = 1f + ((mission - 1) * 0.075f);
+            WaveData data = new WaveData { waveTitle = "Chapter " + mission + " / " + roles[mission - 1][i] };
+            data.groups.Add(new WaveGroup
+            {
+                enemyPrefab = baseEnemy,
+                count = i == 4 ? 1 : counts[i],
+                spawnInterval = i == 4 ? 0.05f : Mathf.Max(0.45f, 1.15f - (mission * 0.08f)),
+                delayBeforeGroup = i == 4 ? 1.5f : (i == 0 ? 0f : 0.6f),
+                healthMultiplier = health[i] * chapterScale,
+                speedMultiplier = speed[i],
+                baseDamageMultiplier = damage[i] * chapterScale,
+                rewardMultiplier = reward[i],
+                tacticalRole = roles[mission - 1][i]
+            });
+            waves.Add(data);
+        }
+        CurrentWave = 0;
+        Debug.Log("DIFINDER campaign configured: mission " + mission + ", five tactical waves.", this);
     }
 
     private bool ValidateWaveConfiguration(WaveData wave, out string error)
@@ -156,6 +253,7 @@ public class WaveManager : MonoBehaviour
 
                 spawnedCount++;
                 OnWaveProgressChanged?.Invoke(CurrentWave + 1, TotalWaves, activeEnemies.Count);
+        CampaignDirector.Instance?.ReportWaveProgress(CurrentWave, TotalWaves, activeEnemies.Count);
 
                 if (i < group.count - 1 && group.spawnInterval > 0f)
                     yield return new WaitForSeconds(Mathf.Max(0.05f, group.spawnInterval));
@@ -169,6 +267,7 @@ public class WaveManager : MonoBehaviour
         {
             PruneInactiveEnemies();
             OnWaveProgressChanged?.Invoke(CurrentWave + 1, TotalWaves, activeEnemies.Count);
+        CampaignDirector.Instance?.ReportWaveProgress(CurrentWave, TotalWaves, activeEnemies.Count);
             yield return null;
         }
 
@@ -181,6 +280,7 @@ public class WaveManager : MonoBehaviour
 
         CurrentWave++;
         OnWaveProgressChanged?.Invoke(CurrentWave, TotalWaves, activeEnemies.Count);
+        CampaignDirector.Instance?.ReportWaveProgress(CurrentWave, TotalWaves, activeEnemies.Count);
 
         if (CurrentWave >= TotalWaves)
             GameManager.Instance?.TriggerVictory();
@@ -212,6 +312,9 @@ public class WaveManager : MonoBehaviour
             return false;
         }
 
+        WaveGroup activeGroup = waves[CurrentWave].groups.Find(g => g.enemyPrefab == prefab);
+        health.ApplyCombatProfile(activeGroup.healthMultiplier, activeGroup.baseDamageMultiplier, activeGroup.rewardMultiplier);
+        movement.ApplySpeedMultiplier(activeGroup.speedMultiplier);
         health.OnEnemyDied -= HandleEnemyDied;
         health.OnEnemyDied += HandleEnemyDied;
         activeEnemies.Add(health);
@@ -226,6 +329,7 @@ public class WaveManager : MonoBehaviour
 
         activeEnemies.Remove(enemy);
         OnWaveProgressChanged?.Invoke(CurrentWave + 1, TotalWaves, activeEnemies.Count);
+        CampaignDirector.Instance?.ReportWaveProgress(CurrentWave, TotalWaves, activeEnemies.Count);
     }
 
     private void PruneInactiveEnemies()
