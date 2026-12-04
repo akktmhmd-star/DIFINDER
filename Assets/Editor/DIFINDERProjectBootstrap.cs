@@ -354,7 +354,58 @@ public static class DIFINDERProjectBootstrap
             GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             if (existing != null)
             {
-                result[i] = existing;
+                // Refresh generated art in cached Cloud Build workspaces as well as clean checkouts.
+                GameObject prefabContents = PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    DIFINDERStylizedAssets.BuildTower(prefabContents, i);
+                    Transform pivot = prefabContents.transform.Find("TurretPivot");
+                    Transform firePoint = pivot != null ? pivot.Find("FirePoint") : null;
+                    if (pivot == null || firePoint == null)
+                        throw new BuildFailedException("DIFINDER tower visual rig is incomplete: " + names[i]);
+
+                    if (i == 0)
+                    {
+                        MachineGunTower gun = prefabContents.GetComponent<MachineGunTower>();
+                        if (gun == null) throw new BuildFailedException("MachineGunTower component is missing.");
+                        gun.turretPivot = pivot;
+                        gun.firePoint = firePoint;
+                        gun.bulletPrefab = bulletPrefab;
+                    }
+                    else if (i == 1)
+                    {
+                        if (prefabContents.GetComponent<IceTower>() == null)
+                            throw new BuildFailedException("IceTower component is missing.");
+                    }
+                    else if (i == 2)
+                    {
+                        RocketTower rocket = prefabContents.GetComponent<RocketTower>();
+                        if (rocket == null) throw new BuildFailedException("RocketTower component is missing.");
+                        rocket.turretPivot = pivot;
+                        rocket.launchPoint = firePoint;
+                        rocket.rocketPrefab = rocketPrefab;
+                    }
+                    else
+                    {
+                        LaserTower laser = prefabContents.GetComponent<LaserTower>();
+                        if (laser == null) throw new BuildFailedException("LaserTower component is missing.");
+                        laser.turretPivot = pivot;
+                        laser.firePoint = firePoint;
+                        LineRenderer line = prefabContents.GetComponent<LineRenderer>();
+                        if (line == null) line = prefabContents.AddComponent<LineRenderer>();
+                        line.positionCount = 2;
+                        line.enabled = false;
+                        laser.laserLine = line;
+                    }
+
+                    PrefabUtility.SaveAsPrefabAsset(prefabContents, path);
+                }
+                finally
+                {
+                    PrefabUtility.UnloadPrefabContents(prefabContents);
+                }
+
+                result[i] = AssetDatabase.LoadAssetAtPath<GameObject>(path);
                 continue;
             }
 
