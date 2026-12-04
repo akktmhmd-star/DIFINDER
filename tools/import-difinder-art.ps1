@@ -64,7 +64,7 @@ function Expand-VerifiedArchive {
             # Python's stdlib zipfile supports ZIP64, Deflate64-compatible
             # handling through the runtime's bundled zlib and reports bad ZIPs.
             $python = Get-Command python -ErrorAction Stop
-            & $python.Source -c "import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); bad=z.testzip(); raise SystemExit('Corrupt ZIP member: '+str(bad) if bad else 0) ; z.extractall(sys.argv[2])" $Archive $Destination
+            & $python.Source -c "import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); bad=z.testzip(); bad and sys.exit('Corrupt ZIP member: '+str(bad)); z.extractall(sys.argv[2])" $Archive $Destination
             if ($LASTEXITCODE -ne 0) {
                 throw "Python zipfile validation/extraction returned exit code $LASTEXITCODE."
             }
