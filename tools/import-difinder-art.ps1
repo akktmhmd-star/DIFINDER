@@ -77,6 +77,43 @@ try {
     $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
     if (@($manifest).Count -lt 3000) { throw "Pinned source manifest is unexpectedly small; refusing import." }
 
+    # Expand the curated starter selection with additional CC0 models from the same
+    # pinned catalog. Keep a balanced art mix and cap each category to control repo size.
+    $alreadySelected = @($selectedAssets | ForEach-Object { $_.Name })
+    $categoryLimits = [ordered]@{
+        "sci fi" = 14
+        "vehicles" = 10
+        "buildings" = 12
+        "nature" = 10
+        "props" = 8
+        "weapons" = 6
+        "characters" = 4
+        "enemies" = 4
+    }
+    foreach ($categoryName in $categoryLimits.Keys) {
+        $remaining = @(
+            $manifest |
+                Where-Object {
+                    $_.license -eq "CC0" -and
+                    $_.category -eq $categoryName -and
+                    $_.name -notin $alreadySelected
+                } |
+                Sort-Object name |
+                Select-Object -First $categoryLimits[$categoryName]
+        )
+        foreach ($asset in $remaining) {
+            $safeCategory = if ($categoryName -eq "sci fi") { "sci-fi" } else { $categoryName }
+            $selectedAssets += @{
+                Name = [string]$asset.name
+                Path = [string]$asset.src
+                Category = $safeCategory
+                Pack = [string]$asset.pack
+            }
+            $alreadySelected += [string]$asset.name
+        }
+    }
+    Write-Host "Curated selection contains $($selectedAssets.Count) CC0 models after expansion."
+
     $report = @(
         "# DIFINDER third-party GLB import report",
         "",
