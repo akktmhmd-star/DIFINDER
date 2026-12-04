@@ -107,8 +107,8 @@ public static class DIFINDERWorldBuilder
             {
                 int t = i * 6;
                 int v = i * 2;
-                triangles[t] = v; triangles[t + 1] = v + 2; triangles[t + 2] = v + 1;
-                triangles[t + 3] = v + 1; triangles[t + 4] = v + 2; triangles[t + 5] = v + 3;
+                triangles[t] = v; triangles[t + 1] = v + 1; triangles[t + 2] = v + 2;
+                triangles[t + 3] = v + 1; triangles[t + 4] = v + 3; triangles[t + 5] = v + 2;
             }
         }
         Mesh mesh = new Mesh();
@@ -195,10 +195,10 @@ public static class DIFINDERWorldBuilder
     private static void BuildWaterFeature(Transform root)
     {
         GameObject pool = CreatePrimitive(root, PrimitiveType.Cylinder, "Outpost_Water_Basin",
-            new Vector3(-7.0f, -0.015f, 5.6f), new Vector3(2.1f, 0.035f, 1.25f), water);
+            new Vector3(-7.0f, 0.045f, 5.6f), new Vector3(2.1f, 0.035f, 1.25f), water);
         pool.transform.rotation = Quaternion.Euler(0f, -24f, 0f);
         GameObject rim = CreatePrimitive(root, PrimitiveType.Cylinder, "Outpost_Water_Rim",
-            new Vector3(-7.0f, -0.045f, 5.6f), new Vector3(2.28f, 0.035f, 1.42f), rock);
+            new Vector3(-7.0f, 0.005f, 5.6f), new Vector3(2.28f, 0.06f, 1.42f), rock);
         rim.transform.rotation = Quaternion.Euler(0f, -24f, 0f);
     }
 
