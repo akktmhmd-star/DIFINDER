@@ -38,6 +38,7 @@ public static class DIFINDERProjectBootstrap
         Light directionalLight = CreateEnvironment();
         Transform[] route = CreateRoute();
         CreateBuildNodes();
+        DIFINDERWorldBuilder.Build(route);
         CreateManagers(route, enemyPrefab, commandoPrefab, sniperPrefab, directionalLight);
         CreateCamera();
         CreateQuickControls();
