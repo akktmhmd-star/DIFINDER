@@ -137,6 +137,24 @@ public class CampaignDirector : MonoBehaviour
         return catalog[0];
     }
 
+    public bool BeginMission(int missionIndex)
+    {
+        CampaignMission mission = GetMission(missionIndex);
+        if (mission == null || mission.index != missionIndex)
+            return false;
+
+        CurrentMission = mission;
+        CurrentWave = 0;
+        TotalWaves = 5;
+        EnemiesRemaining = 0;
+        ObjectiveStatus = mission.objective;
+        OnMissionBriefing?.Invoke(CurrentMission);
+        OnObjectiveUpdated?.Invoke(ObjectiveStatus);
+        OnStoryBeat?.Invoke(CurrentMission.storyBeat);
+        Debug.Log("CAMPAIGN BRIEFING: " + CurrentMission.title + " — " + CurrentMission.briefing, this);
+        return true;
+    }
+
     public bool ApplyStoryChoice(string choiceId, bool chooseOptionA)
     {
         if (SaveSystem.Instance == null || string.IsNullOrWhiteSpace(choiceId))
