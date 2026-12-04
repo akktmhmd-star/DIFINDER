@@ -13,7 +13,7 @@ public class CampaignProgressUI : MonoBehaviour
             return;
 
         const float panelWidth = 340f;
-        const float panelHeight = Mathf.Min(650f, Screen.height - 70f);
+        float panelHeight = Mathf.Min(650f, Screen.height - 70f);
         Rect toggle = new Rect(Screen.width - 154f, 12f, 142f, 30f);
         if (GUI.Button(toggle, isOpen ? "Close Campaign" : "Campaign Log"))
             isOpen = !isOpen;
