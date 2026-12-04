@@ -74,5 +74,7 @@ jobs:
             "No new asset changes to commit." | Tee-Object -FilePath "$env:GITHUB_STEP_SUMMARY" -Append
           } else {
             git commit -m "Import SHA-verified CC0 production art assets"
+            git fetch origin "$env:TARGET_BRANCH"
+            git rebase "origin/$env:TARGET_BRANCH"
             git push origin "HEAD:$env:TARGET_BRANCH"
           }
