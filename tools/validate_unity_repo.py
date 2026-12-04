@@ -306,3 +306,51 @@ else:
     print("PASS: DIFINDER_Arena.unity is committed with a stable GUID and enabled in Editor Build Settings.")
     print("PASS: Unity Cloud Pre-export hook and WebGL pre-build fallback are present.")
     print("NOTE: Unity Editor compilation, Play Mode, and WebGL player export still require Unity Editor or Build Automation.")
+    # Art-pipeline regression checks: generated towers must have distinct weapon rigs,
+    # and repeated Cloud Build preparation must not stack pad decorations.
+    art_contracts = {
+        "Assets/Editor/DIFINDERStylizedAssets.cs": [
+            "TurretPivot", "FirePoint", "MachineGunBarrel_", "CryoSpire_",
+            "RocketTube_", "LaserLens",
+        ],
+        "Assets/Editor/DIFINDERWorldBuilder.cs": [
+            "DIFINDER_PadArt", "DestroyImmediate(previousArt.gameObject)",
+        ],
+        "Assets/Editor/DIFINDERProjectBootstrap.cs": [
+            "PrefabUtility.LoadPrefabContents(path)",
+            "gun.turretPivot = pivot", "rocket.turretPivot = pivot",
+            "laser.turretPivot = pivot",
+        ],
+    }
+    art_failures = []
+    for relative_path, required_symbols in art_contracts.items():
+        source = read(relative_path)
+        missing = [symbol for symbol in required_symbols if symbol not in source]
+        if missing:
+            art_failures.append((relative_path, missing))
+    if art_failures:
+        print("ERROR: generated art rig contracts failed:")
+        for path, missing in art_failures:
+            print(f"  {path}: missing {', '.join(missing)}")
+        sys.exit(1)
+    print("PASS: distinct tower weapon rigs and idempotent build-pad art contracts are present.")
+
+    model_extensions = {".fbx", ".obj", ".blend", ".gltf", ".glb"}
+    animation_extensions = {".anim", ".controller"}
+    texture_extensions = {".png", ".tga", ".jpg", ".jpeg", ".psd"}
+    model_assets = [p for p in scripts.rglob("*") if p.is_file() and p.suffix.lower() in model_extensions]
+    animation_assets = [p for p in scripts.rglob("*") if p.is_file() and p.suffix.lower() in animation_extensions]
+    texture_assets = [p for p in scripts.rglob("*") if p.is_file() and p.suffix.lower() in texture_extensions]
+    missing_art_categories = []
+    if not model_assets:
+        missing_art_categories.append("imported 3D model assets (FBX/OBJ/GLTF)")
+    if not animation_assets:
+        missing_art_categories.append("authored animation clips/controllers")
+    if not texture_assets:
+        missing_art_categories.append("authored texture maps")
+    if missing_art_categories:
+        print("QUALITY STATUS: NOT PRODUCTION-READY — missing " + "; ".join(missing_art_categories) + ".")
+        print("NOTE: current generated primitive geometry is a playable blockout, not a final commercial art pack.")
+    else:
+        print(f"PASS: found {len(model_assets)} model, {len(animation_assets)} animation, and {len(texture_assets)} texture assets.")
+
