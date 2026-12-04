@@ -270,11 +270,8 @@ public class WaveManager : MonoBehaviour
         }
 
         WaveGroup activeGroup = waves[CurrentWave].groups.Find(g => g.enemyPrefab == prefab);
-        float healthScale = Mathf.Max(0.1f, activeGroup.healthMultiplier);
-        health.ResetHealth(Mathf.Max(1, Mathf.RoundToInt(health.maxHealth * healthScale)),
-            Mathf.Max(0, Mathf.RoundToInt(health.goldReward * Mathf.Max(0f, activeGroup.rewardMultiplier))));
-        movement.moveSpeed = Mathf.Max(0.1f, movement.moveSpeed * Mathf.Max(0.1f, activeGroup.speedMultiplier));
-        health.baseDamageOnReach = Mathf.Max(1, Mathf.RoundToInt(health.baseDamageOnReach * Mathf.Max(0.1f, activeGroup.baseDamageMultiplier)));
+        health.ApplyCombatProfile(activeGroup.healthMultiplier, activeGroup.baseDamageMultiplier, activeGroup.rewardMultiplier);
+        movement.ApplySpeedMultiplier(activeGroup.speedMultiplier);
         health.OnEnemyDied -= HandleEnemyDied;
         health.OnEnemyDied += HandleEnemyDied;
         activeEnemies.Add(health);
