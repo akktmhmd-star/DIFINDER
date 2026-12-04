@@ -168,7 +168,7 @@ regression_contracts = {
         "private static void EnsureStarterAssets()",
         "scene.GetRootGameObjects()",
         'roots[i].name == \"DIFINDER_Systems\"',
-        "one or more required starter prefabs could not be created",
+        "a required prefab is missing its gameplay component",
         "new List<EditorBuildSettingsScene>(current)",
     ],
     "Assets/Scripts/Camera/IsometricCameraController.cs": [
@@ -282,14 +282,13 @@ else:
         sys.exit(1)
 
     hook_source = read("Assets/Editor/DIFINDERCloudBuildHooks.cs")
-    if "DIFINDERCloudBuildHooks.PreExport" not in setup_doc or "Pre-export method" not in setup_doc:
+    if "DIFINDERCloudBuildHooks.PreExport" not in hook_source or "IPreprocessBuildWithReport" not in hook_source or "Pre-export method" not in setup_doc:
         print("ERROR: Unity Cloud Build Pre-export hook is not documented.")
         sys.exit(1)
 
     scene_path = ROOT / "Assets/Scenes/DIFINDER_Arena.unity"
-    scene_meta_path = ROOT / "Assets/Scenes/DIFINDER_Arena.unity.meta"
     scene_meta = read("Assets/Scenes/DIFINDER_Arena.unity.meta")
-    guid_match = re.search(r"(?m)^guid:\\s*([0-9a-f]{32})\\s*$", scene_meta)
+    guid_match = re.search(r"(?m)^guid:\s*([0-9a-f]{32})\s*$", scene_meta)
     build_settings = read("ProjectSettings/EditorBuildSettings.asset")
     if not scene_path.is_file() or guid_match is None:
         print("ERROR: committed DIFINDER_Arena scene or its stable .meta GUID is missing.")
@@ -297,7 +296,7 @@ else:
 
     scene_guid = guid_match.group(1)
     scene_entry = re.search(
-        r"(?m)^\\s*- enabled: 1\\s+path: Assets/Scenes/DIFINDER_Arena\\.unity\\s+guid: " + scene_guid + r"\\s*$",
+        r"(?m)^\s*- enabled: 1\s+path: Assets/Scenes/DIFINDER_Arena\.unity\s+guid: " + scene_guid + r"\s*$",
         build_settings,
     )
     if scene_entry is None or "m_Scenes: []" in build_settings:
