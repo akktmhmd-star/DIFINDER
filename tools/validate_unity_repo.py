@@ -38,16 +38,19 @@ def read(relative_path):
 
 asset_pipeline_contracts = {
     "tools/import-difinder-art.ps1": [
-        "Get-FileHash", "SHA256", "kenney.nl/media/pages/assets/tower-defense-kit",
-        "kenney.nl/media/pages/assets/castle-kit", "kenney.nl/media/pages/assets/nature-kit",
-        "KinemIQ_Free_Animations_CC0_FBX.zip", "Expand-Archive",
+        "sourceCommit", "manifest.json", "Assert-GlbFile", 'magic -ne "glTF"',
+        "license -ne \"CC0\"", "Get-FileHash", "SHA256", "raw.githubusercontent.com",
+    ],
+    "Packages/manifest.json": [
+        "com.unity.cloud.gltfast", "6.20.0",
     ],
     "Assets/Editor/DIFINDERArtAssetAudit.cs": [
         "Inspect Imported Art", "AnimationClip", "ModelImporterAnimationType.Human",
         "Mesh", "Texture2D",
     ],
     "THIRD_PARTY_ASSETS.md": [
-        "CC0 1.0", "SHA-256", "Integration rules", "Local imports are not present",
+        "CC0", "SHA-256", "Integration boundary", "pinned source revision",
+        "glTFast", "Play Mode",
     ],
 }
 for relative_path, required_symbols in asset_pipeline_contracts.items():
