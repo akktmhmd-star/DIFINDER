@@ -46,6 +46,8 @@ public class WaveManager : MonoBehaviour
     {
         BuildMissionWaveSet();
         OnWaveProgressChanged?.Invoke(CurrentWave, TotalWaves, activeEnemies.Count);
+        CampaignDirector.Instance?.ReportWaveProgress(CurrentWave, TotalWaves, activeEnemies.Count);
+        CampaignDirector.Instance?.ReportWaveProgress(CurrentWave, TotalWaves, activeEnemies.Count);
         if (startFirstWaveAutomatically)
             StartNextWave();
     }
@@ -213,6 +215,9 @@ public class WaveManager : MonoBehaviour
 
                 spawnedCount++;
                 OnWaveProgressChanged?.Invoke(CurrentWave + 1, TotalWaves, activeEnemies.Count);
+        CampaignDirector.Instance?.ReportWaveProgress(CurrentWave, TotalWaves, activeEnemies.Count);
+            CampaignDirector.Instance?.ReportWaveProgress(CurrentWave, TotalWaves, activeEnemies.Count);
+                CampaignDirector.Instance?.ReportWaveProgress(CurrentWave, TotalWaves, activeEnemies.Count);
 
                 if (i < group.count - 1 && group.spawnInterval > 0f)
                     yield return new WaitForSeconds(Mathf.Max(0.05f, group.spawnInterval));
