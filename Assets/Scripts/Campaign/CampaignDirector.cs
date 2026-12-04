@@ -129,7 +129,8 @@ public class CampaignDirector : MonoBehaviour
         if (SaveSystem.Instance == null || string.IsNullOrWhiteSpace(choiceId))
             return false;
         CampaignStoryChoice choice = Array.Find(storyChoices, item => item != null && item.id == choiceId);
-        if (choice == null || SaveSystem.Instance.HasCampaignFlag(choiceId))
+        if (choice == null || CurrentMission == null || CurrentMission.index != choice.missionIndex ||
+            SaveSystem.Instance.HasCampaignFlag(choiceId))
             return false;
 
         int trust = 0, stability = 0, companion = 0, archive = 0;
@@ -149,7 +150,7 @@ public class CampaignDirector : MonoBehaviour
     {
         if (SaveSystem.Instance == null) return false;
         CampaignOptionalOperation operation = Array.Find(optionalOperations, item => item != null && item.id == operationId);
-        if (operation == null) return false;
+        if (operation == null || CurrentMission == null || CurrentMission.index != operation.missionIndex) return false;
         bool completed = SaveSystem.Instance.CompleteOptionalOperation(
             operation.id, operation.researchReward, operation.trustReward, operation.archiveReward);
         if (completed) OnStoryBeat?.Invoke("Optional operation secured: " + operation.title);
